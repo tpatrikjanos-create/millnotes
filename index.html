@@ -207,6 +207,8 @@ details.tagd[open]>summary .chev{transform:rotate(90deg)}
 .tagbtn{display:inline-flex;align-items:center;gap:5px;min-height:32px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:0 11px;font-size:12.5px;color:var(--muted);margin:0 6px 6px 0;transition:border-color var(--t-fast) var(--ease-out),color var(--t-fast) var(--ease-out)}
 .tagbtn span{color:var(--subtle)}
 .tagbtn.on,.tagbtn:hover{border-color:color-mix(in srgb,var(--a1) 55%,transparent);color:var(--text)}
+#navDyn{flex:1;min-height:0;display:flex;flex-direction:column}
+.navtop{flex:1 1 auto;min-height:0;overflow:auto;margin:0 -4px;padding:0 4px}
 .navfoot{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
 
 /* ===== Felső sáv: morzsamenü, állapot, kereső ===== */
@@ -506,6 +508,107 @@ textarea.field{min-height:200px;resize:vertical;font-family:ui-monospace,Consola
   .shead{position:sticky;top:0;z-index:10;align-items:center;gap:6px;padding:calc(8px + var(--safe-t)) 8px 8px;background:color-mix(in srgb,var(--bg) 42%,transparent);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border-bottom:1px solid var(--line)}
   .shead b{font:700 17px var(--display)}
 }
+
+/* === ADOMÁNYOK MODUL – CSS (eltávolításhoz törölhető a VÉGE jelig) === */
+#donPane{display:none;grid-column:1/-1;min-height:0;overflow:auto;position:relative}
+#main.donmode #listPane,#main.donmode #docPane,#main.donmode #setPane{display:none}
+#main.donmode #donPane{display:block}
+.don-nav{margin-top:auto}
+.don-nav+.navfoot{margin-top:8px}
+.dnhead{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:6px;padding:10px 12px;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border-bottom:1px solid var(--line)}
+html.noglass .dnhead{background:var(--solid)}
+.dnhead h1{flex:1;min-width:0;margin:0 4px;font:750 22px/1.1 var(--display);letter-spacing:-.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dcamp{display:inline-flex;align-items:center;gap:6px;min-height:38px;max-width:46vw;padding:0 10px 0 12px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);font-size:13.5px;font-weight:600}
+.dcamp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dcamp svg{width:14px;height:14px;transform:rotate(90deg);color:var(--subtle)}
+.dwrap{max-width:880px;margin:0 auto;padding:14px 14px 120px}
+.dtabs{display:flex;margin:0 0 14px}
+.dtabs .dseg{flex:1;display:grid;grid-template-columns:repeat(3,1fr)}
+.dseg{display:inline-flex;gap:2px;background:var(--field);border:1px solid var(--line);border-radius:var(--r-md);padding:3px;flex-wrap:wrap}
+.dseg button{border:0;background:transparent;border-radius:9px;min-height:36px;padding:0 12px;font-size:13.5px;font-weight:500;color:var(--muted);white-space:nowrap;transition:background-color var(--t-mid) var(--ease-out),color var(--t-mid) var(--ease-out)}
+.dseg button.on{background:var(--surface2);color:var(--text);box-shadow:0 1px 0 var(--line2),0 1px 8px -4px rgba(0,0,0,.4)}
+.dhero{border-radius:var(--r-xl);padding:20px 20px 18px;position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(var(--glass)) saturate(150%);-webkit-backdrop-filter:blur(var(--glass)) saturate(150%)}
+.dhero::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--a2) 30%,transparent),transparent);pointer-events:none}
+.dhero small{font-size:13px;color:var(--muted);font-weight:500}
+.dbig{font:800 clamp(34px,9vw,52px)/1.05 var(--display);letter-spacing:-1.6px;margin:6px 0 8px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.dbig.neg{background:none;color:var(--bad)}
+.dsub{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dsub b{color:var(--text);font-weight:600}
+.dchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -14px 0;padding:0 14px}
+.dchips::-webkit-scrollbar{display:none}
+.dchip{flex:none;display:flex;flex-direction:column;gap:2px;min-width:118px;padding:10px 14px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--surface);font-size:12.5px;color:var(--muted)}
+.dchip b{font-size:15px;color:var(--text);font-variant-numeric:tabular-nums}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.dstat{padding:14px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--surface);min-width:0}
+.dstat small{display:block;font-size:12.5px;color:var(--muted)}
+.dstat b{display:block;font:700 19px/1.2 var(--display);margin:4px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dstat span{font-size:12px;color:var(--subtle)}
+.dcard{margin-top:12px;padding:16px;border-radius:var(--r-xl);border:1px solid var(--line);background:var(--surface)}
+.dcard h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font:700 16px var(--display);letter-spacing:-.3px}
+.dcard h3 .mini{margin-left:auto;min-height:32px}
+.dleg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin:-4px 0 10px}
+.dleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.dbars{display:flex;align-items:flex-end;gap:6px;height:150px;border-bottom:1px solid var(--line2);position:relative}
+.dbar{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px;position:relative;cursor:default}
+.dbar i{display:block;width:min(14px,40%);border-radius:4px 4px 0 0;min-height:2px}
+.dbar .bi{background:var(--a1)}.dbar .bo{background:var(--a2)}
+.dbar:hover{background:var(--hover);border-radius:6px 6px 0 0}
+.dtip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:3;display:none;white-space:nowrap;padding:8px 10px;border-radius:10px;background:var(--raised);border:1px solid var(--line2);box-shadow:var(--shadow);font-size:12px;color:var(--muted);text-align:left;line-height:1.5}
+.dtip b{color:var(--text)}
+.dbar:hover .dtip,.dbar:focus .dtip{display:block}
+.dbar:first-child .dtip,.dbar:nth-child(2) .dtip{left:0;transform:none}
+.dbar:last-child .dtip,.dbar:nth-last-child(2) .dtip{left:auto;right:0;transform:none}
+.dmon{display:flex;gap:6px;margin-top:6px}
+.dmon span{flex:1;min-width:0;text-align:center;font-size:11px;color:var(--subtle);overflow:hidden}
+.dwarn{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:12px 14px;border-radius:var(--r-lg);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);background:color-mix(in srgb,var(--warn) 10%,transparent);color:var(--text);font-size:13.5px;text-align:left}
+.dwarn svg{color:var(--warn)}
+.dwarn span{flex:1}
+.dtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.dtools .field{flex:1 1 180px}
+.dmhead{display:flex;justify-content:space-between;gap:10px;padding:14px 6px 6px;font-size:12.5px;font-weight:600;color:var(--subtle);font-variant-numeric:tabular-nums}
+.dlist{border-radius:var(--r-xl);border:1px solid var(--line);background:var(--surface);padding:4px}
+.drow{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;border:0;background:transparent;border-radius:var(--r-md);padding:8px 10px;text-align:left;position:relative;transition:background-color var(--t-fast) var(--ease-out)}
+.drow+.drow::before{content:"";position:absolute;left:56px;right:10px;top:0;height:1px;background:var(--line)}
+@media (hover:hover){.drow:hover{background:var(--hover)}}
+.drow:active{transform:scale(.99)}
+.dic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--a1) 14%,transparent);color:var(--accent-text)}
+.dic.out{background:var(--surface2);color:var(--muted)}
+.dic svg{width:17px;height:17px}
+.dtx{flex:1;min-width:0}
+.dtx b{display:block;font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dtx small{display:block;font-size:12.5px;color:var(--subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.damt{font-weight:700;font-size:14.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.damt.in{color:var(--accent-text)}
+.damt small{display:block;text-align:right;font-weight:400;font-size:11.5px;color:var(--subtle)}
+.dflag{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+.dfab{position:fixed;right:22px;bottom:calc(22px + var(--safe-b));z-index:25;display:grid;place-items:center;width:60px;height:60px;border-radius:20px;border:0;background:var(--grad);color:var(--on-accent);box-shadow:0 14px 30px -12px color-mix(in srgb,var(--a2) 80%,transparent);transition:transform var(--t-fast) var(--ease-out)}
+.dfab:active{transform:scale(.94)}
+.dfab svg{width:26px;height:26px;stroke-width:2.4}
+.dform label.dl{display:block;font-size:12.5px;font-weight:600;color:var(--subtle);margin:14px 0 6px}
+.dform .dseg{width:100%}
+.dform .dseg.k{display:grid;grid-template-columns:1fr 1fr}
+.dform .dseg.ch{display:grid;grid-template-columns:repeat(4,1fr)}
+.dform .dseg.ch button{padding:0 4px}
+.dcats{display:flex;flex-wrap:wrap;gap:6px}
+.dcats button{min-height:36px;border:1px solid var(--line2);background:transparent;border-radius:999px;padding:0 12px;font-size:13px;color:var(--muted)}
+.dcats button.on{border-color:var(--a1);color:var(--text);background:var(--sel)}
+.damtin{position:relative}
+.damtin input{font:750 30px/1.1 var(--display);letter-spacing:-.6px;padding:12px 52px 12px 14px;font-variant-numeric:tabular-nums}
+.damtin span{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--subtle);font-weight:600}
+.d2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dagain{display:flex;align-items:center;gap:10px;margin-top:16px;font-size:13.5px;color:var(--muted)}
+.dagain span{flex:1}
+.dnote{font-size:12.5px;color:var(--subtle);margin:10px 2px 0}
+@media (min-width:761px){.dgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.dnhead{padding:12px 18px}.dwrap{padding:20px 22px 120px}}
+@media (max-width:760px){
+  #main.donmode #mtop{display:none}
+  #main.donmode #donPane{position:absolute;inset:0}
+  .app.donopen #tabs,.app.donopen .fab{display:none}
+  .dnhead{padding-top:calc(10px + var(--safe-t))}
+  .app.donopen~.toast{bottom:calc(92px + var(--safe-b))}
+  .dfab{right:16px;bottom:calc(18px + var(--safe-b))}
+}
+/* === ADOMÁNYOK MODUL – CSS VÉGE === */
 </style>
 </head>
 <body>
@@ -519,6 +622,7 @@ textarea.field{min-height:200px;resize:vertical;font-family:ui-monospace,Consola
     <section id="listPane" aria-label="Jegyzetlista"></section>
     <main id="docPane"></main>
     <section id="setPane" aria-label="Beállítások"></section>
+    <section id="donPane" aria-label="Adományok"></section><!--DON-->
   </div>
   <nav id="tabs" aria-label="Fő menü"></nav>
   <div id="sheet"><div class="shscrim" data-act="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Menü"><div class="hd"></div><div id="sheetBody"></div></div></div>
@@ -1098,13 +1202,15 @@ function syncUI() {
 function render() {
   const sm = S.view === "settings";
   $("#main").classList.toggle("setmode", sm); $("#app").classList.toggle("setopen", sm);
+  const dm = S.view === "don"; $("#main").classList.toggle("donmode", dm); $("#app").classList.toggle("donopen", dm); /*DON*/
   renderNav();
+  if (dm) { DON.render(); return; } /*DON*/
   if (sm) { renderSettings(); return; }
   $("#setPane").dataset.on = "";
   renderList(); renderDoc(); renderTop();
 }
 let listT = null;
-function renderListSoon() { if (!listT) listT = setTimeout(() => { listT = null; if (S.view === "settings") { renderNav(); renderSettings(); return; } renderList(); renderNav(); renderDoc(); }, 500); }
+function renderListSoon() { if (!listT) listT = setTimeout(() => { listT = null; if (S.view === "don") { renderNav(); return; } /*DON*/ if (S.view === "settings") { renderNav(); renderSettings(); return; } renderList(); renderNav(); renderDoc(); }, 500); }
 
 function treeHtml(p, d) {
   return folders(p).map(f => {
@@ -1134,7 +1240,7 @@ function renderTop() {
     parts = [S.folder || S.doc ? `<button data-go="root">Jegyzetek</button>` : `<b>Jegyzetek</b>`];
     crumbs(S.folder).forEach((c, i, a) => parts.push(i === a.length - 1 && !S.doc ? `<b>${esc(nameOf(c))}</b>` : `<button data-go="${c.id}">${esc(nameOf(c))}</button>`));
   } else {
-    const t = { pinned: "Kitűzött", recent: "Legutóbbiak", trash: "Lomtár", tag: "#" + (S.tag || ""), search: "Keresés" }[S.view] || "Jegyzetek";
+    const t = { pinned: "Kitűzött", recent: "Legutóbbiak", trash: "Lomtár", tag: "#" + (S.tag || ""), search: "Keresés", don: "Adományok" /*DON*/ }[S.view] || "Jegyzetek";
     parts = [S.doc ? `<button data-view="${S.view}" ${S.view === "tag" ? `data-tag="${esc(S.tag)}"` : ""}>${esc(t)}</button>` : `<b>${esc(t)}</b>`];
   }
   if (S.doc && items[S.doc] && S.view !== "settings") parts.push(`<b>${esc(nameOf(items[S.doc]))}</b>`);
@@ -1148,13 +1254,14 @@ function renderNav() {
   const N = $("#navDyn");
   const focused = document.activeElement && N.contains(document.activeElement) ? document.activeElement.outerHTML : null;
   N.innerHTML = `
-    <button class="nitem ${S.view === "folder" && S.folder === null ? "on" : ""}" data-go="root" data-drop="root">${I.home}<span class="tl">Jegyzetek</span><span class="c">${docs().length || ""}</span></button>
+    <div class="navtop"><button class="nitem ${S.view === "folder" && S.folder === null ? "on" : ""}" data-go="root" data-drop="root">${I.home}<span class="tl">Jegyzetek</span><span class="c">${docs().length || ""}</span></button>
     <button class="nitem ${on("pinned")}" data-view="pinned">${I.pin}<span class="tl">Kitűzött</span><span class="c">${pins || ""}</span></button>
     <button class="nitem ${on("recent")}" data-view="recent">${I.clock}<span class="tl">Legutóbbiak</span></button>
     <div class="grp">Mappák<button data-act="newFolder" aria-label="Új mappa">${I.plus}</button></div>
     <div id="tree">${treeHtml(null, 0) || '<div class="nitem" style="color:var(--subtle);font-size:13px">Még nincs mappa</div>'}</div>
     ${tags.length ? `<details class="tagd" ${tagsOpen ? "open" : ""}><summary>${I.tag}<span>Címkék</span><span class="c">${tags.length}</span><span class="chev">${I.chev}</span></summary>
-      <div class="tags">${tags.slice(0, 40).map(([t, n]) => `<button class="tagbtn ${S.view === "tag" && S.tag === t ? "on" : ""}" data-tag="${esc(t)}">#${esc(t)} <span>${n}</span></button>`).join("")}</div></details>` : ""}
+      <div class="tags">${tags.slice(0, 40).map(([t, n]) => `<button class="tagbtn ${S.view === "tag" && S.tag === t ? "on" : ""}" data-tag="${esc(t)}">#${esc(t)} <span>${n}</span></button>`).join("")}</div></details>` : ""}</div>
+    ${DON.navBtn() /*DON*/}
     <div class="navfoot">
       <button class="nitem ${on("trash")}" data-view="trash">${I.trash}<span class="tl">Lomtár</span><span class="c">${tr || ""}</span></button>
       <button class="nitem ${on("settings")}" data-act="settings">${I.gear}<span class="tl">Beállítások</span></button>
@@ -1162,7 +1269,7 @@ function renderNav() {
   const td = N.querySelector("details.tagd"); if (td) td.ontoggle = () => { tagsOpen = td.open; lsSet("millnotes.tagsOpen", tagsOpen ? "1" : "0"); };
   if (focused) { const m = focused.match(/data-(go|view|act|tag|tog)="([^"]*)"/); if (m) N.querySelector(`[data-${m[1]}="${CSS.escape(m[2])}"]`)?.focus(); }
   // telefonos fülsor: legfeljebb öt elem, a ritkán használt helyek a „Több” panelben
-  const more = ["trash", "tag", "settings"].includes(S.view);
+  const more = ["trash", "tag", "settings", "don" /*DON*/].includes(S.view);
   $("#tabs").innerHTML = `
     <button class="tab ${S.view === "folder" && S.folder === null ? "on" : ""}" data-go="root">${I.home}Jegyzetek</button>
     <button class="tab ${on("pinned")}" data-view="pinned">${I.pin}Kitűzött</button>
@@ -1501,6 +1608,7 @@ async function doAct(a, el) {
       }
       return;
     case "settings": closeNav(); openSettings(); return;
+    case "don": closeNav(); closeSheet(); DON.open(); return; /*DON*/
     case "closeSettings": leaveSettings(); return;
     case "openTrash": setView("trash"); return;
     case "logout": {
@@ -1650,6 +1758,7 @@ function sheetHtml(kind) {
     <button class="nitem" data-act="newFolder" style="color:var(--accent-text)">${I.plus}<span class="tl">Új mappa</span></button>`;
   const tags = allTags(), s = syncState();
   return `<h3>Több</h3>${tags.length ? `<div class="tags" style="padding:2px 6px 8px">${tags.slice(0, 30).map(([t, n]) => `<button class="tagbtn ${S.view === "tag" && S.tag === t ? "on" : ""}" data-tag="${esc(t)}">#${esc(t)} <span>${n}</span></button>`).join("")}</div>` : ""}
+    ${DON.navBtn(true) /*DON*/}
     <button class="nitem ${S.view === "trash" ? "on" : ""}" data-view="trash">${I.trash}<span class="tl">Lomtár</span><span class="c">${topTrashed().length || ""}</span></button>
     <button class="nitem" data-act="settings">${I.gear}<span class="tl">Beállítások</span></button>
     <div class="stat"><span class="sdot live ${s.dot || ""}"></span><span class="synctxt" data-long="1">${esc(s.t)}</span> · ${esc(userOf(session))}</div>`;
@@ -1818,6 +1927,7 @@ window.appBack = () => {
   if ($("#nav").classList.contains("open")) { closeNav(); return true; }
   if ($("#sheet").classList.contains("open")) { closeSheet(); return true; }
   if (S.view === "settings") { leaveSettings(); return true; }
+  if (DON.back()) return true; /*DON*/
   if (S.doc && narrow()) { S.doc = null; render(); return true; }
   if (S.view === "search") { doAct("clearSearch"); return true; }
   if (S.view !== "folder") { setView("folder"); return true; }
@@ -1834,6 +1944,355 @@ window.appShareIn = (subject, text) => {
   setView("folder", { folder: null }); openDoc(id);
   toast("A megosztott szöveg új jegyzetként mentve");
 };
+
+/* === ADOMÁNYOK MODUL ===
+   Csak a DON_USERS-ben felsorolt felhasználóknak jelenik meg. Adatok: users/<uid>/don/{e,c} (a Firebase-szabály szerint csak a saját fiók éri el).
+   Eltávolítás: töröld ezt a blokkot a VÉGE jelig, a CSS-ben az ADOMÁNYOK blokkot, a <section id="donPane"> sort és a DON jelölésű sorokat (megjegyzésben: DON). */
+const DON_USERS = ["tpj"];
+const DON = (() => {
+  const CH = [["otp", "OTP"], ["rev", "Revolut"], ["pp", "PayPal"], ["cash", "Készpénz"]];
+  const CAT = [["fb", "Facebook-hirdetés"], ["tt", "TikTok-hirdetés"], ["ica", "Icának / családnak"], ["buy", "Vásárlás"], ["fee", "Díj, költség"], ["other", "Egyéb"]];
+  const MON = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"];
+  const chName = id => (CH.find(x => x[0] === id) || [0, id || "–"])[1];
+  const catName = id => (CAT.find(x => x[0] === id) || [0, "Egyéb"])[1];
+  const ft = n => (Math.round(+n || 0)).toLocaleString("hu-HU") + " Ft";
+  const sgn = (n, k) => (k === "in" ? "+" : "−") + ft(n);
+  const dstr = d => { const [y, m, dd] = (d || "").split("-"); return y ? `${y}. ${HU_M[+m - 1]} ${+dd}.` : "–"; };
+  const ymd = (t = new Date()) => `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}`;
+  const icIn = ic('<path d="M12 4v13M6 11l6 6 6-6"/><path d="M5 20h14"/>'), icOut = ic('<path d="M12 20V7M6 13l6-6 6 6"/><path d="M5 4h14"/>');
+  const icHeart = ic('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>');
+  const icWarn = ic('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>');
+  let E = {}, C = {}, loaded = false, fetching = false, bound = false;
+  const st = { camp: null, tab: "home", filter: "all", q: "" };
+
+  /* tárolás: helyben azonnal, a felhőbe a MillNotes saját sorával (offline is megmarad) */
+  const key = () => "millnotes.don." + hash;
+  function load() {
+    try { const j = JSON.parse(lsGet(key()) || "null"); if (j) { E = j.e || {}; C = j.c || {}; st.camp = j.camp || null; } } catch (e) {}
+    loaded = true;
+  }
+  function store() { if (!lsSet(key(), JSON.stringify({ e: E, c: C, camp: st.camp }))) toast("A helyi tárhely megtelt, a mentés csak online működik"); }
+  const merged = (remote, local, pre) => {
+    const o = {};
+    for (const [id, v] of Object.entries(remote || {})) if (v && hq[pre + id] === undefined) o[id] = v;
+    for (const id in local) if (hq[pre + id] !== undefined && hq[pre + id] !== null) o[id] = local[id];
+    return o;
+  };
+  async function pull() {
+    if (fetching || !CFG.databaseURL) return;
+    fetching = true;
+    try {
+      await ensureToken();
+      const r = await fetch(url("don")); if (!r.ok) throw 0;
+      const j = (await r.json()) || {};
+      E = merged(j.e, E, "don/e/"); C = merged(j.c, C, "don/c/");
+      store(); if (S.view === "don") draw();
+    } catch (e) {} finally { fetching = false; }
+  }
+  function put(kind, o) { o.m = Date.now(); (kind === "e" ? E : C)[o.id] = o; queuePath(`don/${kind}/${o.id}`, o); store(); }
+  function del(kind, id) { delete (kind === "e" ? E : C)[id]; queuePath(`don/${kind}/${id}`, null); store(); }
+  async function putMany(kind, obj) {
+    Object.assign(kind === "e" ? E : C, obj); store();
+    try { await req("don/" + kind, "PATCH", JSON.stringify(obj)); }
+    catch (e) { for (const id in obj) queuePath(`don/${kind}/${id}`, obj[id]); }
+  }
+
+  /* számolás */
+  const camps = () => Object.values(C).sort((a, b) => (b.start || "").localeCompare(a.start || "") || b.m - a.m);
+  function curCamp() {
+    if (st.camp === "all") return "all";
+    if (!C[st.camp]) { const f = camps()[0]; if (!f) return "all"; st.camp = f.id; }
+    return st.camp;
+  }
+  const scope = () => { const c = curCamp(); return Object.values(E).filter(e => c === "all" || e.c === c); };
+  const byDate = (a, b) => (b.d || "").localeCompare(a.d || "") || (b.m || 0) - (a.m || 0);
+  function sums(es) {
+    const o = { inn: 0, out: 0, fee: 0, ads: 0, ica: 0, nIn: 0, ch: {} };
+    for (const e of es) {
+      if (e.k === "in") { o.inn += e.a; o.nIn++; o.ch[e.ch] = (o.ch[e.ch] || 0) + e.a; }
+      else { o.out += e.a; o.fee += e.fee || 0; if (e.cat === "fb" || e.cat === "tt") o.ads += e.a; if (e.cat === "ica") o.ica += e.a; }
+    }
+    return o;
+  }
+  const balanceOf = cid => { const c = C[cid]; if (!c) return 0; const s = sums(Object.values(E).filter(e => e.c === cid)); return (c.open || 0) + s.inn - s.out - s.fee; };
+
+  /* megjelenítés */
+  const allowed = () => !!session && DON_USERS.includes(userOf(session));
+  function navBtn(phone) {
+    if (!allowed()) return "";
+    const on = S.view === "don" ? "on" : "";
+    return phone ? `<button class="nitem ${on}" data-act="don">${icHeart}<span class="tl">Adományok</span></button><div style="height:10px"></div>`
+      : `<button class="nitem don-nav ${on}" data-act="don">${icHeart}<span class="tl">Adományok</span></button>`;
+  }
+  function open() {
+    if (!allowed()) return;
+    if (!loaded) load();
+    if (S.view !== "don") S.prevDon = { view: ["search", "settings"].includes(S.view) ? "folder" : S.view, folder: S.folder, tag: S.tag };
+    S.doc = null; setFocus(false); setView("don"); pull();
+  }
+  function leave() { Object.assign(S, S.prevDon || { view: "folder" }); render(); }
+  function render() {
+    if (!allowed()) { S.view = "folder"; window.render(); return; }
+    if (!loaded) load();
+    draw();
+  }
+  function draw() {
+    const P = $("#donPane");
+    if (!bound) { bound = true; bind(P); }
+    const c = curCamp(), keep = P.scrollTop, q = document.activeElement?.id === "dq";
+    const cname = c === "all" ? "Összes kampány" : (C[c]?.name || "Kampány");
+    P.innerHTML = `<div class="dnhead"><button class="ib" data-dn="back" aria-label="Vissza">${I.back}</button><h1>Adományok</h1>
+      <button class="dcamp" data-dn="camp" aria-label="Kampány választása"><span>${esc(cname)}</span>${I.chev}</button>
+      <button class="ib" data-dn="more" aria-label="További műveletek">${I.more}</button></div>
+      <div class="dwrap"><div class="dtabs"><div class="dseg" role="tablist">${[["home", "Áttekintés"], ["moves", "Mozgások"], ["people", "Adományozók"]].map(([k, l]) => `<button role="tab" data-dtab="${k}" class="${st.tab === k ? "on" : ""}" aria-selected="${st.tab === k}">${l}</button>`).join("")}</div></div>
+      <div id="dbody">${st.tab === "home" ? home() : st.tab === "moves" ? moves() : people()}</div></div>
+      <button class="dfab" data-dn="add" aria-label="Új tétel">${I.plus}</button>`;
+    if (st.tab === "moves") { P.querySelector("#dlist").innerHTML = movesList(); if (q) { const i = P.querySelector("#dq"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+    if (st.tab === "people" && q) { const i = P.querySelector("#dq"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+    P.scrollTop = keep;
+  }
+  function empty() {
+    return `<div class="dcard" style="text-align:center;padding:30px 20px"><h3 style="justify-content:center">Még nincs adat</h3>
+      <p style="color:var(--muted);margin:0 0 16px">Importáld a korábbi Excel-adatokat (JSON-fájl), vagy kezdd egy új kampánnyal.</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn pri" data-dn="import">Importálás fájlból</button><button class="btn" data-dn="newcamp">Új kampány</button></div></div>`;
+  }
+  function home() {
+    if (!Object.keys(C).length && !Object.keys(E).length) return empty();
+    const c = curCamp(), es = scope(), s = sums(es), flagged = es.filter(e => e.flag).length;
+    const bal = c === "all" ? s.inn - s.out - s.fee : balanceOf(c);
+    const hero = `<div class="dhero"><small>${c === "all" ? "Bevétel − kiadás, minden kampány" : "Egyenleg · " + esc(C[c].name)}</small>
+      <div class="dbig ${bal < 0 ? "neg" : ""}">${ft(bal)}</div>
+      <div class="dsub">${c === "all" ? "" : `<span>Nyitó <b>${ft(C[c].open)}</b></span>`}<span>Be <b>${ft(s.inn)}</b></span><span>Ki <b>${ft(s.out + s.fee)}</b></span></div></div>`;
+    const chips = `<div class="dchips">${CH.filter(([k]) => s.ch[k]).map(([k, l]) => `<div class="dchip">${l}<b>${ft(s.ch[k])}</b></div>`).join("")}</div>`;
+    const pct = s.inn ? Math.round(s.ads / s.inn * 100) : 0;
+    const grid = `<div class="dgrid">
+      <div class="dstat"><small>Adományok</small><b>${ft(s.inn)}</b><span>${s.nIn} adomány</span></div>
+      <div class="dstat"><small>Kiadások</small><b>${ft(s.out)}</b><span>${s.fee ? "+ " + ft(s.fee) + " díj" : es.filter(e => e.k === "out").length + " tétel"}</span></div>
+      <div class="dstat"><small>Hirdetésre</small><b>${ft(s.ads)}</b><span>a bevétel ${pct}%-a</span></div>
+      <div class="dstat"><small>Icának / családnak</small><b>${ft(s.ica)}</b><span>${es.filter(e => e.cat === "ica").length} tétel</span></div></div>`;
+    const warn = flagged ? `<button class="dwarn" data-dn="flagged">${icWarn}<span><b>${flagged} tétel</b> ellenőrzésre vár (javított dátum, bizonytalan összeg, lehetséges duplikáció)</span>${I.chev}</button>` : "";
+    const recent = es.sort(byDate).slice(0, 6);
+    return hero + chips + warn + grid + chart(es) +
+      `<div class="dcard"><h3>Legutóbbi mozgások<button class="mini" data-dtab="moves">Összes</button></h3><div class="dlist" style="border:0;background:none;padding:0">${recent.map(row).join("") || '<p style="color:var(--muted);margin:0">Még nincs tétel.</p>'}</div></div>`;
+  }
+  function chart(es) {
+    const m = {};
+    for (const e of es) { const k = (e.d || "").slice(0, 7); if (!k) continue; (m[k] = m[k] || { i: 0, o: 0 }); e.k === "in" ? (m[k].i += e.a) : (m[k].o += e.a + (e.fee || 0)); }
+    const keys = Object.keys(m).sort().slice(-12);
+    if (keys.length < 2) return "";
+    const max = Math.max(...keys.flatMap(k => [m[k].i, m[k].o]), 1);
+    const h = v => Math.max(2, Math.round(v / max * 100));
+    const lab = k => HU_M[+k.slice(5) - 1].replace(".", "");
+    return `<div class="dcard"><h3>Havonta</h3><div class="dleg"><span><i style="background:var(--a1)"></i>Bevétel</span><span><i style="background:var(--a2)"></i>Kiadás</span></div>
+      <div class="dbars" role="img" aria-label="Havi bevétel és kiadás, utolsó ${keys.length} hónap">${keys.map(k => `<div class="dbar" tabindex="0"><i class="bi" style="height:${h(m[k].i)}%"></i><i class="bo" style="height:${h(m[k].o)}%"></i>
+        <div class="dtip"><b>${k.slice(0, 4)}. ${MON[+k.slice(5) - 1]}</b><br>Bevétel: <b>${ft(m[k].i)}</b><br>Kiadás: <b>${ft(m[k].o)}</b></div></div>`).join("")}</div>
+      <div class="dmon">${keys.map(k => `<span>${lab(k)}</span>`).join("")}</div></div>`;
+  }
+  function row(e) {
+    const sub = [dstr(e.d), e.k === "in" ? chName(e.ch) : catName(e.cat), e.note].filter(Boolean).join(" · ");
+    return `<button class="drow" data-dedit="${esc(e.id)}"><span class="dic ${e.k}">${e.k === "in" ? icIn : icOut}</span>
+      <span class="dtx"><b>${esc(e.n || (e.k === "in" ? "Névtelen" : catName(e.cat)))}</b><small>${esc(sub)}</small></span>
+      ${e.flag ? '<span class="dflag" title="Ellenőrizendő"></span>' : ""}<span class="damt ${e.k}">${sgn(e.a, e.k)}${e.fee ? `<small>+${ft(e.fee)} díj</small>` : ""}</span></button>`;
+  }
+  function moves() {
+    if (!Object.keys(C).length && !Object.keys(E).length) return empty();
+    return `<div class="dtools"><input class="field" id="dq" placeholder="Keresés név, megjegyzés vagy összeg alapján" value="${esc(st.q)}" autocomplete="off" aria-label="Keresés">
+      <div class="dseg">${[["all", "Mind"], ["in", "Bevétel"], ["out", "Kiadás"], ["flag", "Ellenőrizendő"]].map(([k, l]) => `<button data-dfil="${k}" class="${st.filter === k ? "on" : ""}">${l}</button>`).join("")}</div></div><div id="dlist"></div>`;
+  }
+  function movesList() {
+    const q = plainFold(st.q.trim()), qn = st.q.replace(/\D/g, "");
+    const es = scope().filter(e => (st.filter === "all" || (st.filter === "flag" ? e.flag : e.k === st.filter)) &&
+      (!q || plainFold([e.n, e.note, catName(e.cat), chName(e.ch)].join(" ")).includes(q) || (qn.length >= 3 && String(e.a).includes(qn)))).sort(byDate);
+    if (!es.length) return `<div class="empty">${st.q || st.filter !== "all" ? "Nincs a szűrésnek megfelelő tétel." : "Még nincs tétel. Az elsőt a + gombbal veheted fel."}</div>`;
+    const g = new Map();
+    for (const e of es) { const k = (e.d || "").slice(0, 7); if (!g.has(k)) g.set(k, []); g.get(k).push(e); }
+    return [...g].map(([k, arr]) => {
+      const s = sums(arr), net = s.inn - s.out - s.fee;
+      return `<div class="dmhead"><span>${k ? `${k.slice(0, 4)}. ${MON[+k.slice(5) - 1]}` : "Dátum nélkül"}</span><span>${net >= 0 ? "+" : "−"}${ft(Math.abs(net))}</span></div><div class="dlist">${arr.map(row).join("")}</div>`;
+    }).join("");
+  }
+  function people() {
+    const m = new Map();
+    for (const e of scope()) {
+      if (e.k !== "in") continue;
+      const k = plainFold((e.n || "").trim()); if (!k) continue;
+      const o = m.get(k) || { n: e.n.trim(), t: 0, c: 0, last: "" };
+      o.t += e.a; o.c++; if ((e.d || "") > o.last) o.last = e.d;
+      m.set(k, o);
+    }
+    const q = plainFold(st.q.trim());
+    const list = [...m.values()].filter(o => !q || plainFold(o.n).includes(q)).sort((a, b) => b.t - a.t);
+    return `<div class="dtools"><input class="field" id="dq" placeholder="Keresés név alapján" value="${esc(st.q)}" autocomplete="off" aria-label="Keresés"></div>
+      <div class="dmhead"><span>${list.length} adományozó</span><span>${m.size ? [...m.values()].filter(o => o.c > 1).length + " többszöri" : ""}</span></div>
+      <div class="dlist">${list.map(o => `<button class="drow" data-dwho="${esc(o.n)}"><span class="dic">${esc((o.n[0] || "?").toUpperCase())}</span>
+        <span class="dtx"><b>${esc(o.n)}</b><small>${o.c}× · utoljára ${dstr(o.last)}</small></span><span class="damt in">${ft(o.t)}</span></button>`).join("") || '<div class="empty">Nincs találat.</div>'}</div>`;
+  }
+
+  /* felvitel és szerkesztés */
+  const segH = (attr, cur, opts, cls = "") => `<div class="dseg ${cls}">${opts.map(([v, l]) => `<button type="button" data-${attr}="${v}" class="${cur === v ? "on" : ""}" aria-pressed="${cur === v}">${l}</button>`).join("")}</div>`;
+  async function edit(id, preset = {}) {
+    const old = id ? E[id] : null;
+    const cs = camps();
+    if (!cs.length) { toast("Előbb hozz létre egy kampányt"); return newCamp(); }
+    const f = old ? { ...old } : { id: uid(), k: preset.k || "in", d: ymd(), n: "", a: 0, ch: lsGet("millnotes.don.ch") || "otp", cat: "fb", fee: 0, note: "", flag: "", c: curCamp() === "all" ? cs[0].id : curCamp() };
+    const names = k => [...new Set(Object.values(E).filter(e => e.k === k && e.n).sort(byDate).map(e => e.n.trim()))].slice(0, 400);
+    const again = lsGet("millnotes.don.again") === "1";
+    const body = () => `<div class="dform">
+      ${segH("dk", f.k, [["in", "Bevétel"], ["out", "Kiadás"]], "k")}
+      <label class="dl" for="da">Összeg</label><div class="damtin"><input class="field" id="da" inputmode="numeric" autocomplete="off" value="${f.a ? f.a.toLocaleString("hu-HU") : ""}" placeholder="0"><span>Ft</span></div>
+      <label class="dl" for="dn">${f.k === "in" ? "Adományozó neve" : "Megnevezés"}</label><input class="field" id="dn" list="dnl" autocomplete="off" value="${esc(f.n)}" placeholder="${f.k === "in" ? "pl. Kovács Anna" : "pl. Facebook-hirdetés"}"><datalist id="dnl">${names(f.k).map(n => `<option value="${esc(n)}">`).join("")}</datalist>
+      ${f.k === "out" ? `<label class="dl">Kategória</label><div class="dcats">${CAT.map(([v, l]) => `<button type="button" data-dc="${v}" class="${f.cat === v ? "on" : ""}">${l}</button>`).join("")}</div>` : ""}
+      <label class="dl">${f.k === "in" ? "Hová érkezett" : "Honnan ment"}</label>${segH("dch", f.ch, CH, "ch")}
+      <div class="d2"><div><label class="dl" for="dd">Dátum</label><input class="field" id="dd" type="date" value="${esc(f.d)}"></div>
+        ${f.k === "out" ? `<div><label class="dl" for="df">Utalási díj</label><input class="field" id="df" inputmode="numeric" value="${f.fee || ""}" placeholder="0 Ft"></div>` : `<div><label class="dl" for="dcp">Kampány</label><select class="field" id="dcp">${cs.map(c => `<option value="${esc(c.id)}" ${f.c === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>`}</div>
+      ${f.k === "out" && cs.length > 1 ? `<label class="dl" for="dcp">Kampány</label><select class="field" id="dcp">${cs.map(c => `<option value="${esc(c.id)}" ${f.c === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>` : ""}
+      <label class="dl" for="dno">Megjegyzés</label><input class="field" id="dno" value="${esc(f.note)}" placeholder="nem kötelező">
+      ${f.flag ? `<div class="warnbox" style="margin-top:14px;display:flex;gap:10px;align-items:center"><span style="flex:1">${esc(f.flag)}</span><button type="button" class="mini" data-dok>Rendben</button></div>` : ""}
+      ${old ? `<div class="row2" style="justify-content:flex-start;margin-top:14px"><button type="button" class="mini bad" data-ddel>${I.trash}Törlés</button></div>`
+        : `<div class="dagain"><span>Mentés után új tétel</span>${switchHtml("again", again, "Mentés után új tétel").replace('data-switch="again"', 'data-dagain')}</div>`}
+    </div>`;
+    const readForm = ov => {
+      const g = s => ov.querySelector(s);
+      f.a = +(g("#da").value.replace(/\D/g, "")) || 0;
+      f.n = g("#dn").value.trim(); f.d = g("#dd").value || ymd(); f.note = g("#dno").value.trim();
+      if (g("#df")) f.fee = +(g("#df").value.replace(/\D/g, "")) || 0;
+      if (g("#dcp")) f.c = g("#dcp").value;
+    };
+    let deleted = false;
+    const r = await modal({
+      title: old ? "Tétel szerkesztése" : "Új tétel", ok: "Mentés", body: body(),
+      onOpen: (ov, close) => {
+        const wire = () => {
+          const dlg = ov.querySelector(".dform");
+          dlg.onclick = ev => {
+            const t = ev.target, b = t.closest("button"); if (!b) return;
+            if (b.dataset.dk) { readForm(ov); f.k = b.dataset.dk; if (f.k === "in") f.fee = 0; dlg.outerHTML = body(); wire(); ov.querySelector("#da").focus(); }
+            else if (b.dataset.dc) { f.cat = b.dataset.dc; dlg.querySelectorAll("[data-dc]").forEach(x => x.classList.toggle("on", x === b)); const n = ov.querySelector("#dn"); if (!n.value.trim() && (f.cat === "fb" || f.cat === "tt")) n.value = catName(f.cat); }
+            else if (b.dataset.dch) { f.ch = b.dataset.dch; dlg.querySelectorAll("[data-dch]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); }
+            else if (b.hasAttribute("data-dok")) { f.flag = ""; b.parentElement.remove(); }
+            else if (b.hasAttribute("data-dagain")) { const on = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", on); lsSet("millnotes.don.again", on ? "1" : "0"); }
+            else if (b.hasAttribute("data-ddel")) { deleted = true; close(null); }
+          };
+          const a = ov.querySelector("#da");
+          a.oninput = () => { const v = a.value.replace(/\D/g, ""); a.value = v ? (+v).toLocaleString("hu-HU") : ""; };
+          ov.querySelectorAll(".dform input").forEach(i => i.onkeydown = e => { if (e.key === "Enter" && i.id !== "dn") { e.preventDefault(); ov.querySelector("[data-ok]").click(); } });
+        };
+        wire();
+        if (!old) ov.querySelector("#da").focus();
+      },
+      read: ov => {
+        readForm(ov);
+        if (!f.a) { toast("Add meg az összeget"); ov.querySelector("#da").focus(); return null; }
+        if (!f.n) { if (f.k === "in") { toast("Add meg az adományozó nevét"); ov.querySelector("#dn").focus(); return null; } f.n = catName(f.cat); }
+        if (f.k === "in") f.cat = "";
+        return { v: true };
+      }
+    });
+    if (deleted && old) {
+      del("e", old.id); draw();
+      toast("Tétel törölve", { label: "Visszavonás", undo: true, fn: () => { put("e", old); draw(); } });
+      return;
+    }
+    if (!r) return;
+    lsSet("millnotes.don.ch", f.ch);
+    put("e", f); draw();
+    if (!old && lsGet("millnotes.don.again") === "1") { toast("Mentve"); edit(null, { k: f.k }); }
+    else toast(old ? "Módosítás mentve" : "Mentve");
+  }
+  async function campForm(c) {
+    const prev = curCamp() !== "all" ? balanceOf(curCamp()) : 0;
+    const r = await modal({
+      title: c ? "Kampány szerkesztése" : "Új kampány", ok: c ? "Mentés" : "Létrehozás",
+      body: `<div class="dform"><label class="dl" for="cn">Név</label><input class="field" id="cn" value="${esc(c ? c.name : "")}" placeholder="pl. Karácsony 2026" maxlength="60">
+        <div class="d2"><div><label class="dl" for="co">Nyitó egyenleg</label><input class="field" id="co" inputmode="numeric" value="${(c ? c.open : prev) ? (c ? c.open : prev).toLocaleString("hu-HU") : ""}" placeholder="0 Ft"></div>
+        <div><label class="dl" for="cs">Kezdete</label><input class="field" id="cs" type="date" value="${esc(c ? c.start : ymd())}"></div></div>
+        ${c ? "" : `<p class="dnote">A nyitó egyenleg az előző kampány jelenlegi egyenlege, ha onnan viszed tovább a pénzt.</p>`}
+        ${c && !Object.values(E).some(e => e.c === c.id) ? `<div class="row2" style="justify-content:flex-start"><button type="button" class="mini bad" data-cdel>${I.trash}Üres kampány törlése</button></div>` : ""}</div>`,
+      onOpen: (ov, close) => { const n = ov.querySelector("#cn"); n.focus(); const d = ov.querySelector("[data-cdel]"); if (d) d.onclick = () => close({ del: true }); },
+      read: ov => {
+        const name = ov.querySelector("#cn").value.trim(); if (!name) { ov.querySelector("#cn").focus(); return null; }
+        return { name, open: +(ov.querySelector("#co").value.replace(/[^\d-]/g, "")) || 0, start: ov.querySelector("#cs").value || ymd() };
+      }
+    });
+    if (!r) return;
+    if (r.del) { del("c", c.id); st.camp = null; store(); draw(); toast("Kampány törölve"); return; }
+    const o = c ? { ...c, ...r } : { id: uid(), ...r };
+    put("c", o); st.camp = o.id; store(); draw(); toast(c ? "Kampány mentve" : "Kampány létrehozva");
+  }
+  const newCamp = () => campForm(null);
+
+  /* import, export */
+  function importFile() {
+    const inp = document.createElement("input");
+    inp.type = "file"; inp.accept = ".json,application/json";
+    inp.onchange = async () => {
+      const file = inp.files[0]; if (!file) return;
+      let j; try { j = JSON.parse(await file.text()); } catch (e) { toast("Hibás fájl"); return; }
+      const es = (j && Array.isArray(j.entries) ? j.entries : []).filter(e => e && e.id && (e.k === "in" || e.k === "out") && +e.a > 0);
+      const cs = (j && Array.isArray(j.campaigns) ? j.campaigns : []).filter(c => c && c.id && c.name);
+      if (!es.length && !cs.length) { toast("A fájlban nincs adomány-adat"); return; }
+      const upd = es.filter(e => E[e.id]).length, fl = es.filter(e => e.flag).length;
+      if (!(await confirmBox("Importálás", `${cs.length} kampány és ${es.length} tétel kerül be${upd ? `, ebből ${upd} már megvan, és felülíródik` : ""}.${fl ? ` ${fl} tétel ellenőrzendőként jelölve.` : ""}`, "Importálás"))) return;
+      const now = Date.now(), oc = {}, oe = {};
+      cs.forEach(c => { oc[c.id] = { id: String(c.id), name: String(c.name), open: Math.round(+c.open || 0), start: String(c.start || ""), m: now }; });
+      es.forEach(e => { oe[e.id] = { id: String(e.id), c: String(e.c || ""), k: e.k, d: String(e.d || ""), n: String(e.n || ""), a: Math.round(+e.a), ch: String(e.ch || "otp"), cat: String(e.cat || ""), fee: Math.round(+e.fee || 0), note: String(e.note || ""), flag: String(e.flag || ""), m: now }; });
+      await putMany("c", oc); await putMany("e", oe);
+      if (!C[st.camp]) st.camp = null; store(); draw(); toast(`${es.length} tétel importálva`);
+    };
+    inp.click();
+  }
+  function save(name, data, mime, json) {
+    if (window.AndroidBridge && (json ? AndroidBridge.saveFile : AndroidBridge.saveText)) (json ? AndroidBridge.saveFile(name, data) : AndroidBridge.saveText(name, data));
+    else { download(name, data, mime); toast("Fájl elkészült"); }
+  }
+  function exportCsv() {
+    const cell = v => { const s = String(v ?? ""); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const rows = [["Kampány", "Dátum", "Típus", "Név / megnevezés", "Csatorna", "Kategória", "Összeg (Ft)", "Díj (Ft)", "Megjegyzés", "Ellenőrizendő"]];
+    for (const e of scope().sort((a, b) => (a.d || "").localeCompare(b.d || ""))) rows.push([C[e.c]?.name || "", e.d, e.k === "in" ? "Bevétel" : "Kiadás", e.n, chName(e.ch), e.k === "out" ? catName(e.cat) : "", e.a, e.fee || "", e.note, e.flag]);
+    save(`adomanyok-${ymd()}.csv`, "﻿" + rows.map(r => r.map(cell).join(";")).join("\r\n"), "text/csv", false);
+  }
+  function exportJson() {
+    save(`adomanyok-mentes-${ymd()}.json`, JSON.stringify({ app: "millnotes-adomanyok", v: 1, exportedAt: new Date().toISOString(), campaigns: Object.values(C), entries: Object.values(E) }, null, 1), "application/json", true);
+  }
+
+  /* események a panelen belül (saját data-d* attribútumok, hogy ne ütközzenek a MillNotes kezelőivel) */
+  function bind(P) {
+    P.addEventListener("click", ev => {
+      const t = ev.target, b = t.closest("button"); if (!b || !P.contains(b)) return;
+      const d = b.dataset;
+      if (d.dtab) { st.tab = d.dtab; st.q = ""; if (d.dtab === "moves" && b.classList.contains("mini")) st.filter = "all"; draw(); P.scrollTop = 0; return; }
+      if (d.dfil) { st.filter = d.dfil; draw(); return; }
+      if (d.dedit) { edit(d.dedit); return; }
+      if (d.dwho) { st.tab = "moves"; st.filter = "in"; st.q = d.dwho; draw(); P.scrollTop = 0; return; }
+      switch (d.dn) {
+        case "back": leave(); return;
+        case "add": edit(null); return;
+        case "flagged": st.tab = "moves"; st.filter = "flag"; st.q = ""; draw(); P.scrollTop = 0; return;
+        case "import": importFile(); return;
+        case "newcamp": newCamp(); return;
+        case "camp": menu(b, [...camps().map(c => ({ label: c.name, checked: st.camp === c.id, act: () => { st.camp = c.id; store(); draw(); } })), "-",
+          { label: "Összes kampány", checked: st.camp === "all", act: () => { st.camp = "all"; store(); draw(); } }]); return;
+        case "more": {
+          const c = curCamp();
+          menu(b, [{ label: "Új kampány…", icon: I.plus, act: newCamp },
+            ...(c !== "all" ? [{ label: "Kampány szerkesztése…", icon: I.edit, act: () => campForm(C[c]) }] : []), "-",
+            { label: "Export Excelbe (CSV)", icon: I.down, act: exportCsv },
+            { label: "Teljes mentés (JSON)", icon: I.down, act: exportJson },
+            { label: "Importálás fájlból…", icon: I.up, act: importFile }]);
+          return;
+        }
+      }
+    });
+    P.addEventListener("input", ev => {
+      if (ev.target.id !== "dq") return;
+      st.q = ev.target.value;
+      if (st.tab === "moves") P.querySelector("#dlist").innerHTML = movesList(); else draw();
+    });
+  }
+  function back() { if (S.view !== "don") return false; leave(); return true; }
+  return { allowed, navBtn, open, render, back };
+})();
+/* === ADOMÁNYOK MODUL VÉGE === */
 
 /* ===== Belépés ===== */
 /* ===== Fiók: e-mail és jelszó (Firebase Authentication REST) ===== */
