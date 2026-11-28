@@ -609,6 +609,107 @@ html.noglass .dnhead{background:var(--solid)}
   .dfab{right:16px;bottom:calc(18px + var(--safe-b))}
 }
 /* === ADOMÁNYOK MODUL – CSS VÉGE === */
+
+/* === KÖVETŐK MODUL – CSS (óraállás, mennyiség, érték követése kimutatással) === */
+.tkwrap{max-width:860px;margin:0 auto;padding:6px 34px 120px}
+.tkhead{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:6px 0 4px}
+.tkhead .dtitle{flex:1 1 260px}
+.tkkind{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--subtle);margin:8px 0 16px}
+.tkkind svg{width:15px;height:15px;color:var(--accent-text)}
+.tkhero{position:relative;overflow:hidden;border-radius:var(--r-xl);padding:18px 20px;border:1px solid var(--line);background:var(--surface);backdrop-filter:blur(var(--glass)) saturate(150%);-webkit-backdrop-filter:blur(var(--glass)) saturate(150%)}
+.tkhero::after{content:"";position:absolute;right:-70px;top:-70px;width:240px;height:240px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--a2) 28%,transparent),transparent);pointer-events:none}
+.tkhero small{font-size:13px;color:var(--muted);font-weight:500}
+.tkbig{font:800 clamp(36px,8vw,54px)/1.05 var(--display);letter-spacing:-1.6px;margin:6px 0 6px;font-variant-numeric:tabular-nums;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tkbig span{font-size:.45em;letter-spacing:-.3px;margin-left:6px}
+.tksub{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tksub b{color:var(--text);font-weight:600}
+.tkform{margin-top:14px;display:grid;grid-template-columns:minmax(150px,1.3fr) 1fr .8fr auto;gap:8px;align-items:end;position:relative;z-index:1}
+.tkform label{display:block;font-size:12px;font-weight:600;color:var(--subtle);margin:0 0 5px 2px}
+.tkform .field{padding:10px 11px}
+.tkval{position:relative}
+.tkval input{font:750 22px/1.1 var(--display);letter-spacing:-.4px;padding-right:46px!important;font-variant-numeric:tabular-nums}
+.tkval span{position:absolute;right:12px;bottom:12px;color:var(--subtle);font-weight:600;font-size:13px}
+.tkform .full{grid-column:1/-1}
+.tkform .btn{min-height:46px}
+.tkwarn{grid-column:1/-1;font-size:12.5px;color:var(--warn);margin:-2px 2px 0}
+.tkedit{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--accent-text)}
+.tkgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.tkstat{padding:13px 14px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--surface);min-width:0}
+.tkstat small{display:block;font-size:12.5px;color:var(--muted)}
+.tkstat b{display:block;font:700 20px/1.2 var(--display);margin:4px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkstat span{font-size:12px;color:var(--subtle);font-variant-numeric:tabular-nums}
+.tkstat .up{color:var(--bad)}.tkstat .dn{color:var(--ok)}
+.tkcard{margin-top:12px;padding:16px;border-radius:var(--r-xl);border:1px solid var(--line);background:var(--surface)}
+.tkcard>h3,.tkcard>summary{display:flex;align-items:center;gap:8px;margin:0 0 12px;font:700 16px var(--display);letter-spacing:-.3px}
+.tkcard>summary{list-style:none;cursor:pointer;margin:0;min-height:28px}
+.tkcard>summary::-webkit-details-marker{display:none}
+.tkcard>summary small{margin-left:auto;font:500 12.5px var(--sans);color:var(--subtle)}
+.tkcard>summary .chev{display:flex;transition:transform var(--t-mid) var(--ease-out)}
+.tkcard>summary .chev svg{width:14px;height:14px}
+.tkcard[open]>summary{margin-bottom:12px}
+.tkcard[open]>summary .chev{transform:rotate(90deg)}
+.tkcard h3 .seg{margin-left:auto}
+.tkcard h3 .seg button{min-height:30px;padding:0 10px;font-size:12.5px}
+.tkleg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:-4px 0 10px}
+.tkleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--grad)}
+.tkleg i.est{background:color-mix(in srgb,var(--a1) 35%,transparent);outline:1px dashed color-mix(in srgb,var(--a1) 70%,transparent);outline-offset:-1px}
+.tkbars{display:flex;align-items:flex-end;gap:3px;height:170px;border-bottom:1px solid var(--line2);position:relative}
+.tkbars .avg{position:absolute;left:0;right:0;border-top:1px dashed var(--subtle);pointer-events:none}
+.tkbars .avg span{position:absolute;right:0;top:-18px;font-size:11px;color:var(--subtle);background:var(--bg);padding:0 4px;border-radius:4px;font-variant-numeric:tabular-nums}
+.tkbar{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;position:relative;border:0;background:transparent;padding:0;border-radius:6px 6px 0 0}
+.tkbar i{display:block;width:min(18px,72%);border-radius:4px 4px 0 0;min-height:2px;background:var(--grad);transition:height var(--t-slow) var(--ease-out)}
+.tkbar.est i{background:color-mix(in srgb,var(--a1) 35%,transparent);outline:1px dashed color-mix(in srgb,var(--a1) 70%,transparent);outline-offset:-1px}
+.tkbar.zero i{background:var(--line2)}
+@media (hover:hover){.tkbar:hover{background:var(--hover)}}
+.tktip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);z-index:3;display:none;white-space:nowrap;padding:8px 10px;border-radius:10px;background:var(--raised);border:1px solid var(--line2);box-shadow:var(--shadow);font-size:12px;color:var(--muted);text-align:left;font-variant-numeric:tabular-nums}
+.tktip b{color:var(--text)}
+.tkbar:hover .tktip,.tkbar:focus-visible .tktip{display:block}
+.tkbar:nth-child(-n+4) .tktip{left:0;transform:none}
+.tkbar:nth-last-child(-n+4) .tktip{left:auto;right:0;transform:none}
+.tkaxis{display:flex;gap:3px;margin-top:6px}
+.tkaxis span{flex:1;min-width:0;text-align:center;font-size:10.5px;color:var(--subtle);white-space:nowrap;overflow:visible;font-variant-numeric:tabular-nums}
+.tktab{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.tktab th{text-align:left;font-size:12px;font-weight:600;color:var(--subtle);padding:6px 8px;border-bottom:1px solid var(--line)}
+.tktab td{padding:9px 8px;border-bottom:1px solid var(--line)}
+.tktab tr:last-child td{border-bottom:0}
+.tktab .r{text-align:right}
+.tktab .bar{display:block;height:6px;border-radius:3px;background:var(--grad);min-width:2px}
+.tklist{border-radius:var(--r-lg);border:1px solid var(--line);background:var(--field);padding:4px}
+.tkrow{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;border:0;background:transparent;border-radius:var(--r-md);padding:8px 8px 8px 12px;text-align:left;position:relative}
+.tkrow+.tkrow::before{content:"";position:absolute;left:12px;right:10px;top:0;height:1px;background:var(--line)}
+@media (hover:hover){.tkrow:hover{background:var(--hover)}}
+.tkrow.on{background:var(--sel)}
+.tkrow .tx{flex:1;min-width:0}
+.tkrow .tx b{display:block;font-weight:600;font-size:14.5px;font-variant-numeric:tabular-nums}
+.tkrow .tx small{display:block;font-size:12.5px;color:var(--subtle);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkrow .dl{font-weight:700;font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--accent-text);text-align:right}
+.tkrow .dl small{display:block;font-weight:400;font-size:11.5px;color:var(--subtle)}
+.tkrow .ib{width:36px;height:36px}
+.tkmore{display:block;width:100%;margin-top:8px}
+.tknote{width:100%;min-height:140px;resize:vertical;background:var(--field);border:1px solid var(--line2);border-radius:var(--r-md);padding:12px;font-size:14.5px;line-height:1.6;outline:none}
+.tknote:focus{border-color:var(--a1);box-shadow:0 0 0 3px color-mix(in srgb,var(--a1) 20%,transparent)}
+.tkempty{text-align:center;padding:26px 16px;color:var(--muted)}
+.frow.trk .n{color:var(--accent-text);font-weight:600}
+.kinds{display:grid;gap:8px}
+.kinds button{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1px solid var(--line2);background:transparent;border-radius:var(--r-md);padding:12px}
+.kinds button[aria-pressed=true]{border-color:var(--a1);background:var(--sel)}
+.kinds b{display:block;font-weight:600}
+.kinds small{color:var(--muted);font-size:12.5px}
+.kinds svg{margin-top:2px;color:var(--accent-text)}
+@media (max-width:760px){
+  .tkwrap{margin:12px 10px 0;padding:18px 14px 30px;border-radius:var(--r-xl);background:var(--surface);border:1px solid var(--line);backdrop-filter:blur(var(--glass)) saturate(160%);-webkit-backdrop-filter:blur(var(--glass)) saturate(160%)}
+  html.noglass .tkwrap{background:var(--solid)}
+  .tkform{grid-template-columns:1fr 1fr}
+  .tkform .vcell{grid-column:1/-1}
+  .tkform .btn{grid-column:1/-1;order:6}
+  .tkform .full{order:5}
+  .tkform .tkwarn,.tkform .tkedit{order:7}
+  .tkgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tkbars{height:140px}
+  .tkcard{padding:14px 12px}
+  .tktab .hide{display:none}
+}
+/* === KÖVETŐK MODUL – CSS VÉGE === */
 </style>
 </head>
 <body>
@@ -785,10 +886,12 @@ const TAG_RE = /(^|[\s(,;])#([\p{L}\d][\p{L}\d_-]*)/gu;
 function tagsOf(d) { const o = new Set(); for (const m of (d.content || "").matchAll(TAG_RE)) o.add(m[2].toLowerCase()); return [...o]; }
 function allTags() { const m = new Map(); for (const d of docs()) for (const t of tagsOf(d)) m.set(t, (m.get(t) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "hu")); }
 function norm(r) {
-  if (!r || typeof r !== "object" || !r.id || (r.type !== "doc" && r.type !== "folder")) return null;
-  return { id: String(r.id), type: r.type, parentId: r.parentId || null, name: String(r.name ?? ""), content: String(r.content ?? ""),
+  if (!r || typeof r !== "object" || !r.id || !["doc", "folder", "tracker"].includes(r.type)) return null;
+  const o = { id: String(r.id), type: r.type, parentId: r.parentId || null, name: String(r.name ?? ""), content: String(r.content ?? ""),
     modified: +r.modified || 0, created: +r.created || +r.modified || Date.now(), trashedAt: r.trashedAt || null,
     pinned: !!r.pinned, color: r.color || "", snapAt: +r.snapAt || 0, base: +r.base || 0 };
+  if (r.type === "tracker") Object.assign(o, { kind: ["meter", "count", "level"].includes(r.kind) ? r.kind : "meter", unit: String(r.unit ?? ""), price: +r.price || 0, rev: +r.rev || 0 });
+  return o;
 }
 
 /* ===== Fiókszintű beállítások (szinkronizálva) ===== */
@@ -1010,7 +1113,7 @@ function restore(id) {
   walk(id, x => { if (items[x].trashedAt === ts) { items[x].trashedAt = null; items[x].modified = now; queue(x); } });
   if (root.parentId && (!items[root.parentId] || items[root.parentId].trashedAt)) { root.parentId = null; save(root.id); }
 }
-function hardDelete(id) { walk(id, x => { if (items[x]?.type === "doc") queuePath("hist/" + x, null); delete items[x]; queue(x); }); }
+function hardDelete(id) { walk(id, x => { if (items[x]?.type === "doc") queuePath("hist/" + x, null); if (items[x]?.type === "tracker") TRK.dropAll(x); delete items[x]; queue(x); }); }
 function move(id, target) {
   if (!items[id] || id === target || (target && inside(target, id))) return false;
   if ((items[id].parentId || null) === (target || null)) return true;
@@ -1042,7 +1145,7 @@ function download(name, data, mime) {
 }
 const today = () => new Date().toISOString().slice(0, 10);
 function exportJson() {
-  const data = JSON.stringify({ app: "jegyzetek", version: 2, exportedAt: new Date().toISOString(), items: Object.values(items) }, null, 2);
+  const data = JSON.stringify({ app: "jegyzetek", version: 2, exportedAt: new Date().toISOString(), items: Object.values(items), trk: TRK.dump() }, null, 2);
   const name = `millnotes-${today()}.json`;
   if (window.AndroidBridge && AndroidBridge.saveFile) AndroidBridge.saveFile(name, data);
   else { download(name, data, "application/json"); toast("Export elkészült"); }
@@ -1077,7 +1180,8 @@ function importJson() {
         const l = items[r.id];
         if (!l || r.modified > (l.modified || 0)) { items[r.id] = r; queue(r.id); n++; }
       }
-      render(); toast(`${n} elem importálva`);
+      const m = j.trk ? TRK.importEntries(j.trk) : 0;
+      render(); toast(`${n} elem importálva` + (m ? `, ${m} mérés` : ""));
     } catch (e) { toast("Hibás JSON-fájl"); }
   };
   inp.click();
@@ -1214,12 +1318,12 @@ function renderListSoon() { if (!listT) listT = setTimeout(() => { listT = null;
 
 function treeHtml(p, d) {
   return folders(p).map(f => {
-    const sub = folders(f.id).length > 0, open = S.open.has(f.id);
+    const sub = folders(f.id).length > 0 || TRK.trackers(f.id).length > 0, open = S.open.has(f.id);
     const on = S.view === "folder" && S.folder === f.id;
     return `<div class="tnode ${on ? "on" : ""}" data-drop="${f.id}" style="padding-left:${d * 12}px">
       <button class="car ${open ? "open" : ""}" data-tog="${f.id}" aria-label="${open ? "Összecsukás" : "Kinyitás"}" ${sub ? "" : 'tabindex="-1" style="visibility:hidden"'}>${I.chev}</button>
       <button class="tlink" data-go="${f.id}" draggable="true" data-drag="${f.id}" ${on ? 'aria-current="page"' : ""}>${I.folder}<span>${esc(nameOf(f))}</span></button></div>` + (open ? treeHtml(f.id, d + 1) : "");
-  }).join("");
+  }).join("") + TRK.trackers(p).map(t => TRK.tnode(t, d)).join("");
 }
 
 function shell() {
@@ -1307,8 +1411,8 @@ function renderList() {
     tools = list.length ? `<button class="mini bad" data-act="emptyTrash">Ürítés</button>` : "";
     body = list.map(i => {
       const left = Math.max(0, Math.ceil((i.trashedAt + purgeMs() - Date.now()) / 864e5));
-      return `<div class="trashrow">${i.type === "folder" ? I.folder : I.doc}<div class="tn"><b>${esc(nameOf(i))}</b><small>Törölve ${rel(i.trashedAt)} · még ${left} napig</small></div>
-        ${i.type === "doc" ? `<button class="mini" data-open="${i.id}">Megnyitás</button>` : ""}<button class="mini" data-act="restore" data-id="${i.id}">Visszaállítás</button></div>`;
+      return `<div class="trashrow">${i.type === "folder" ? I.folder : i.type === "tracker" ? TRK.icon : I.doc}<div class="tn"><b>${esc(nameOf(i))}</b><small>Törölve ${rel(i.trashedAt)} · még ${left} napig</small></div>
+        ${i.type !== "folder" ? `<button class="mini" data-open="${i.id}">Megnyitás</button>` : ""}<button class="mini" data-act="restore" data-id="${i.id}">Visszaállítás</button></div>`;
     }).join("") || emptyHtml("A lomtár üres.");
   } else if (S.view === "search") {
     const q = plainFold(S.q);
@@ -1330,12 +1434,12 @@ function renderList() {
     title = "#" + S.tag; count = `${ds.length} jegyzet`; tools = sortBtn;
     body = ds.length ? cards(ds, { where: true }) : emptyHtml("Ezzel a címkével már nincs jegyzet.");
   } else {
-    const fs = folders(S.folder), ds = sortDocs(kids(S.folder).filter(i => i.type === "doc"));
+    const fs = folders(S.folder), ds = sortDocs(kids(S.folder).filter(i => i.type === "doc")), ts = TRK.trackers(S.folder);
     title = S.folder ? nameOf(items[S.folder]) : "Jegyzetek";
-    count = [fs.length ? `${fs.length} mappa` : "", `${ds.length} jegyzet`].filter(Boolean).join(" · ");
-    tools = sortBtn + (S.folder ? `<button class="ib" data-act="folderMenu" aria-label="Mappa műveletei">${I.more}</button>` : `<button class="ib" data-act="newFolder" aria-label="Új mappa" title="Új mappa">${I.folder}</button>`);
-    body = (fs.length ? `<div class="fgroup">${fs.map(folderRow).join("")}</div>` : "") + (ds.length ? cards(ds) : "");
-    if (!fs.length && !ds.length) body = !synced && !S.folder ? skeleton() : emptyHtml(S.folder ? "Ez a mappa üres. Húzz ide jegyzetet, vagy hozz létre újat." : "Még nincs jegyzeted. Az elsőt az <b>Új jegyzet</b> gombbal kezdheted.");
+    count = [fs.length ? `${fs.length} mappa` : "", ts.length ? `${ts.length} követő` : "", `${ds.length} jegyzet`].filter(Boolean).join(" · ");
+    tools = sortBtn + `<button class="ib" data-act="newTracker" aria-label="Új követő" title="Új követő (óraállás, mennyiség, érték)">${TRK.icon}</button>` + (S.folder ? `<button class="ib" data-act="folderMenu" aria-label="Mappa műveletei">${I.more}</button>` : `<button class="ib" data-act="newFolder" aria-label="Új mappa" title="Új mappa">${I.folder}</button>`);
+    body = (fs.length || ts.length ? `<div class="fgroup">${fs.map(folderRow).join("")}${ts.map(TRK.row).join("")}</div>` : "") + (ds.length ? cards(ds) : "");
+    if (!fs.length && !ds.length && !ts.length) body = !synced && !S.folder ? skeleton() : emptyHtml(S.folder ? "Ez a mappa üres. Húzz ide jegyzetet, vagy hozz létre újat." : "Még nincs jegyzeted. Az elsőt az <b>Új jegyzet</b> gombbal kezdheted.");
   }
   L.querySelector("#lhTop").innerHTML = `<div class="lhead"><h1 class="ltitle">${esc(title)}</h1>${tools}</div>${count ? `<div class="lcount">${esc(count)}</div>` : ""}`;
   if (S.view === "folder") list.dataset.drop = S.folder || "root"; else delete list.dataset.drop;
@@ -1388,6 +1492,7 @@ function md(src) {
 function renderDoc() {
   const P = $("#docPane"), app = $("#app");
   const d = items[S.doc];
+  if (d && d.type === "tracker" && (!d.trashedAt || S.view === "trash")) { app.classList.add("docopen"); if (S.focus) setFocus(false); TRK.draw(); renderTop(); return; }
   if (!d || d.type !== "doc" || (d.trashedAt && S.view !== "trash")) {
     S.doc = null; app.classList.remove("docopen");
     if (S.focus) { S.focus = false; app.classList.remove("focus"); }
@@ -1554,6 +1659,7 @@ async function doAct(a, el) {
     case "sheetMore": openSheet("more"); return;
     case "closeSheet": closeSheet(); return;
     case "newDoc": newDoc(); return;
+    case "newTracker": TRK.create(S.view === "folder" ? S.folder : null); return;
     case "newFolder": {
       const parent = S.view === "folder" ? S.folder : null;
       const n = await askText("Új mappa", "Új mappa", "Létrehozás");
@@ -1591,6 +1697,7 @@ async function doAct(a, el) {
       return menu(el, [
         { label: "Új jegyzet itt", icon: I.plus, act: () => newDoc() },
         { label: "Új almappa", icon: I.folder, act: () => doAct("newFolder") },
+        { label: "Új követő itt", icon: TRK.icon, act: () => TRK.create(f.id) },
         "-",
         { label: "Átnevezés", icon: I.edit, act: async () => { const n = await askText("Mappa átnevezése", nameOf(f)); if (n) { f.name = uniqFolder(pid(f), n, f.id); save(f.id); render(); } } },
         { label: "Áthelyezés…", icon: I.move, act: () => moveAsk(f.id) },
@@ -1755,7 +1862,8 @@ async function history(d) {
 let sheetKind = null;
 function sheetHtml(kind) {
   if (kind === "folders") return `<h3>Mappák</h3>${treeHtml(null, 0) || '<p style="color:var(--muted);margin:6px 10px 12px">Még nincs mappa.</p>'}
-    <button class="nitem" data-act="newFolder" style="color:var(--accent-text)">${I.plus}<span class="tl">Új mappa</span></button>`;
+    <button class="nitem" data-act="newFolder" style="color:var(--accent-text)">${I.plus}<span class="tl">Új mappa</span></button>
+    <button class="nitem" data-act="newTracker" style="color:var(--accent-text)">${TRK.icon}<span class="tl">Új követő</span></button>`;
   const tags = allTags(), s = syncState();
   return `<h3>Több</h3>${tags.length ? `<div class="tags" style="padding:2px 6px 8px">${tags.slice(0, 30).map(([t, n]) => `<button class="tagbtn ${S.view === "tag" && S.tag === t ? "on" : ""}" data-tag="${esc(t)}">#${esc(t)} <span>${n}</span></button>`).join("")}</div>` : ""}
     ${DON.navBtn(true) /*DON*/}
@@ -1799,6 +1907,7 @@ function palRender() {
   const acts = [
     { l: "Új jegyzet", i: I.plus, f: () => newDoc() },
     { l: "Új mappa", i: I.folder, f: () => doAct("newFolder") },
+    { l: "Új követő (óraállás, mennyiség, érték)", i: TRK.icon, f: () => TRK.create(S.view === "folder" ? S.folder : null) },
     { l: "Kitűzött jegyzetek", i: I.pin, f: () => setView("pinned") },
     { l: "Legutóbbiak", i: I.clock, f: () => setView("recent") },
     { l: "Lomtár", i: I.trash, f: () => setView("trash") },
@@ -1821,7 +1930,9 @@ function palRender() {
     const ts = allTags().filter(([t]) => plainFold(t).includes(q)).slice(0, 4);
     const dItems = ds.slice(0, 7).map(d => ({ l: nameOf(d), m: raw, s: pathOf(d), i: I.doc, f: () => { if (S.view === "trash" || S.view === "settings") setView("folder"); openDoc(d.id); } }));
     if (ds.length > 1) dItems.push({ l: `Mind a ${ds.length} találat a listában`, i: I.list, f: () => { S.prevView = { view: S.view === "settings" || S.view === "search" ? "folder" : S.view, folder: S.folder, tag: S.tag }; S.q = raw; setView("search", { q: raw }); } });
-    groups.push(["Jegyzetek", dItems], ["Mappák", fs.map(f => ({ l: nameOf(f), m: raw, s: pathOf(f), i: I.folder, f: () => goFolder(f.id) }))],
+    const tk = Object.values(items).filter(i => i.type === "tracker" && live(i) && plainFold(i.name).includes(q)).slice(0, 4);
+    groups.push(["Jegyzetek", dItems], ["Követők", tk.map(t => ({ l: nameOf(t), m: raw, s: TRK.lastTxt(t), i: TRK.icon, f: () => { if (S.view === "trash" || S.view === "settings") setView("folder"); openDoc(t.id); } }))],
+      ["Mappák", fs.map(f => ({ l: nameOf(f), m: raw, s: pathOf(f), i: I.folder, f: () => goFolder(f.id) }))],
       ["Címkék", ts.map(([t, n]) => ({ l: "#" + t, m: raw, s: `${n} jegyzet`, i: I.tag, f: () => setView("tag", { tag: t }) }))],
       ["Parancsok", acts.filter(a => plainFold(a.l).includes(q))]);
   }
@@ -1944,6 +2055,403 @@ window.appShareIn = (subject, text) => {
   setView("folder", { folder: null }); openDoc(id);
   toast("A megosztott szöveg új jegyzetként mentve");
 };
+
+
+/* === KÖVETŐK MODUL ===
+   Egy követő a mappák között élő elem (type: "tracker"), a mérések külön: users/<uid>/trk/<követő>/<mérés>.
+   Így a mérések egyenként szinkronizálnak, két eszköz nem írja felül egymást. A követő „rev” mezője jelzi a másik eszköznek, hogy frissítsen.
+   Fajták: meter = óraállás (gáz, villany, víz; a fogyasztás a különbség), count = mennyiség (minden bejegyzés hozzáadódik), level = érték (pl. testsúly). */
+const TRK = (() => {
+  const KIND = {
+    meter: { name: "Óraállás", hint: "Gáz-, villany- vagy vízóra. A fogyasztást a két leolvasás különbsége adja.", unit: "m³", add: "Leolvasás", one: "leolvasás" },
+    count: { name: "Mennyiség", hint: "Minden bejegyzés hozzáadódik, például ivás, edzés percei, kiadás.", unit: "db", add: "Bejegyzés", one: "bejegyzés" },
+    level: { name: "Érték", hint: "Egy szám időbeli alakulása, például testsúly vagy vérnyomás.", unit: "kg", add: "Mérés", one: "mérés" }
+  };
+  const LBL = { "reggel": "07:00", "délelőtt": "10:00", "délben": "12:00", "dél": "12:00", "délután": "15:00", "este": "20:00", "éjjel": "23:00", "éjszaka": "23:00" };
+  const icG = ic('<path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4.5-4.5"/><circle cx="12" cy="16" r="1.4"/><path d="M7 20h10"/>');
+  const icEdit = ic('<path d="M4 20h4L19 9l-4-4L4 16z"/>');
+  const icDel = ic('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>');
+  const icPlus = ic('<path d="M12 5v14M5 12h14"/>'), icSum = ic('<path d="M18 5H7l6 7-6 7h11"/>'), icLine = ic('<path d="M3 17l6-6 4 4 8-8"/>');
+  let E = {}, loaded = false; const pulling = new Set(), seenRev = {};
+  const DAY = 864e5, MONTHS = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"];
+  const st = { range: 30, edit: null, all: false };
+
+  /* ---------- tárolás: helyben azonnal, a felhőbe a MillNotes saját sorával ---------- */
+  const key = () => "millnotes.trk." + hash;
+  function load() { if (loaded) return; try { E = JSON.parse(lsGet(key()) || "{}") || {}; } catch (e) { E = {}; } loaded = true; }
+  function store() { if (!lsSet(key(), JSON.stringify(E))) toast("A helyi tárhely megtelt, a mentés csak online működik"); }
+  async function pull(tid) {
+    if (pulling.has(tid) || !CFG.databaseURL) return;
+    pulling.add(tid);
+    try {
+      await ensureToken();
+      const r = await fetch(url("trk/" + tid)); if (!r.ok) throw 0;
+      const remote = (await r.json()) || {}, pre = `trk/${tid}/`, local = E[tid] || {}, o = {};
+      for (const [id, v] of Object.entries(remote)) if (v && hq[pre + id] === undefined) o[id] = v;
+      for (const id in local) if (hq[pre + id] !== undefined && hq[pre + id] !== null) o[id] = local[id];
+      E[tid] = o; seenRev[tid] = items[tid]?.rev || 0; store();
+      if (S.doc === tid) draw(true);
+      renderListSoon();
+    } catch (e) {} finally { pulling.delete(tid); }
+  }
+  // egyedi jel minden módosításhoz; ha két eszköz egyszerre ír, a nyitott követő ezen felül félpercenként és újracsatlakozáskor is frissít
+  function bump(tid) { const t = items[tid]; if (!t) return; t.rev = Date.now() * 1000 + Math.floor(Math.random() * 1000); seenRev[tid] = t.rev; save(tid); }
+  const refresh = () => { const t = items[S.doc]; if (t && t.type === "tracker" && !document.hidden) pull(t.id); };
+  setInterval(refresh, 30000);
+  addEventListener("online", () => setTimeout(refresh, 2500));
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+  function put(tid, e) { e.m = Date.now(); (E[tid] = E[tid] || {})[e.id] = e; queuePath(`trk/${tid}/${e.id}`, e); store(); bump(tid); }
+  function del(tid, id) { if (E[tid]) delete E[tid][id]; queuePath(`trk/${tid}/${id}`, null); store(); bump(tid); }
+  function dropAll(tid) { delete E[tid]; queuePath(`trk/${tid}`, null); store(); }
+
+  /* ---------- számolás ---------- */
+  const num = v => (Math.round(v * 100) / 100).toLocaleString("hu-HU", { maximumFractionDigits: 2 });
+  const ymd = (t = new Date()) => `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}`;
+  const hm = (t = new Date()) => `${p2(t.getHours())}:${p2(t.getMinutes())}`;
+  const dlabel = d => { const [y, m, dd] = d.split("-"); return `${+y !== new Date().getFullYear() ? y + ". " : ""}${HU_M[+m - 1]} ${+dd}.`; };
+  const dshort = d => { const [, m, dd] = d.split("-"); return `${+m}.${p2(+dd)}.`; };
+  // időpont ezredmásodpercben; ha csak „reggel/este” van, közelítő óra; ismeretlen napszak délre kerül
+  function known(e) { if (/^\d{1,2}:\d{2}$/.test(e.tm || "")) return e.tm; return LBL[(e.lb || "").toLowerCase().trim()] || null; }
+  function tsOf(e) {
+    const t = known(e) || "12:00";
+    const [y, m, d] = e.d.split("-").map(Number), [h, mi] = t.split(":").map(Number);
+    return new Date(y, m - 1, d, h, mi).getTime();
+  }
+  const day0 = d => { const [y, m, dd] = d.split("-").map(Number); return new Date(y, m - 1, dd).getTime(); };
+  const whenTxt = e => e.tm ? e.tm : (e.lb || "");
+  function list(tid) {
+    const es = Object.values(E[tid] || {}).filter(e => e && e.d && isFinite(+e.v)).map(e => ({ ...e, v: +e.v, k: known(e) }));
+    // sorrend: nap, azon belül az ismert időpontok, az időpont nélküliek a beírás sorrendjében
+    es.sort((a, b) => a.d.localeCompare(b.d) || (a.k && b.k && a.k !== b.k ? a.k.localeCompare(b.k) : 0) || (a.s || 0) - (b.s || 0) || (a.m || 0) - (b.m || 0));
+    es.forEach(e => { e.t = e.k ? tsOf(e) : null; e.approx = !e.k; });
+    for (let i = 0; i < es.length; i++) {
+      if (es[i].t != null) continue;
+      let j = i; while (j < es.length && es[j].t == null && es[j].d === es[i].d) j++;
+      const lo = Math.max(i > 0 ? es[i - 1].t : -Infinity, day0(es[i].d)), hiRaw = j < es.length && es[j].d === es[i].d ? es[j].t : day0(es[i].d) + DAY;
+      const hi = Math.max(lo + 60e3, hiRaw), n = j - i;
+      for (let k = 0; k < n; k++) es[i + k].t = Math.round(lo + (hi - lo) * (k + 1) / (n + 1));
+      i = j - 1;
+    }
+    return es.sort((a, b) => a.t - b.t || (a.m || 0) - (b.m || 0));
+  }
+  const dayKey = t => ymd(new Date(t));
+  // napi értékek: óraállásnál a két leolvasás közti fogyasztás arányosan szétterítve a napokra
+  function daily(tr, es) {
+    const out = new Map();
+    const add = (k, v, est) => { const o = out.get(k) || { v: 0, est: false, n: 0 }; o.v += v; o.est = o.est || est; o.n++; out.set(k, o); };
+    if (tr.kind === "meter") {
+      for (let i = 1; i < es.length; i++) {
+        const a = es[i - 1], b = es[i], dv = b.v - a.v, span = b.t - a.t;
+        if (span <= 0) { add(dayKey(b.t), dv, false); continue; }
+        const est = span > 36 * 3600e3;
+        let t = a.t;
+        while (t < b.t) {
+          const d = new Date(t); d.setHours(24, 0, 0, 0);
+          const end = Math.min(d.getTime(), b.t);
+          add(dayKey(t), dv * (end - t) / span, est);
+          t = end;
+        }
+      }
+    } else if (tr.kind === "count") for (const e of es) add(e.d, e.v, false);
+    else for (const e of es) { out.set(e.d, { v: e.v, est: false, n: 1 }); }
+    return out;
+  }
+  function stats(tr, es) {
+    const D = daily(tr, es), last = es[es.length - 1], prev = es[es.length - 2];
+    const today = ymd(), now = Date.now();
+    const sumDays = n => { let s = 0, c = 0; for (let i = 0; i < n; i++) { const k = ymd(new Date(now - i * DAY)); if (D.has(k)) { s += D.get(k).v; c++; } } return { s, c }; };
+    const monthKey = today.slice(0, 7);
+    let month = 0; for (const [k, o] of D) if (k.startsWith(monthKey)) month += o.v;
+    const r = st.range === 0 ? null : st.range;
+    let avg = 0, avgDays = 0;
+    if (tr.kind === "meter" && es.length > 1) {
+      const from = r ? Math.max(es[0].t, last.t - r * DAY) : es[0].t;
+      const base = valueAt(es, from);
+      avgDays = Math.max((last.t - from) / DAY, 1 / 24);
+      avg = (last.v - base) / avgDays;
+    } else if (tr.kind === "count") { const x = sumDays(r || 3650); avgDays = Math.max(1, x.c && r ? r : x.c || 1); avg = x.s / avgDays; }
+    else if (es.length) { const xs = es.filter(e => !r || e.t >= now - r * DAY); avg = xs.reduce((s, e) => s + e.v, 0) / Math.max(1, xs.length); avgDays = xs.length; }
+    return { D, last, prev, today: D.get(today)?.v || 0, week: sumDays(7).s, month, avg, avgDays };
+  }
+  // óraállás egy adott időpontban, a két szomszédos leolvasás között egyenesen becsülve
+  function valueAt(es, t) {
+    if (t <= es[0].t) return es[0].v;
+    for (let i = 1; i < es.length; i++) if (es[i].t >= t) { const a = es[i - 1], b = es[i]; return a.v + (b.v - a.v) * (t - a.t) / Math.max(1, b.t - a.t); }
+    return es[es.length - 1].v;
+  }
+
+  /* ---------- megjelenítés ---------- */
+  const trackers = p => kids(p).filter(i => i.type === "tracker").sort((a, b) => nameOf(a).localeCompare(nameOf(b), "hu"));
+  const lastTxt = tr => { load(); if ((tr.rev || 0) !== (seenRev[tr.id] ?? -1) && !pulling.has(tr.id)) setTimeout(() => pull(tr.id)); const es = list(tr.id), l = es[es.length - 1]; return l ? `${num(l.v)} ${tr.unit || ""}`.trim() : "–"; };
+  const row = tr => `<button class="frow trk" data-open="${tr.id}" draggable="true" data-drag="${tr.id}">${icG}<span>${esc(nameOf(tr))}</span><span class="n">${esc(lastTxt(tr))}</span><span class="chev">${I.chev}</span></button>`;
+  const tnode = (tr, d) => `<div class="tnode ${S.doc === tr.id ? "on" : ""}" style="padding-left:${d * 12}px"><span class="car" aria-hidden="true"></span>
+    <button class="tlink" data-open="${tr.id}" draggable="true" data-drag="${tr.id}">${icG}<span>${esc(nameOf(tr))}</span></button></div>`;
+
+  function draw(force) {
+    const tr = items[S.doc]; if (!tr || tr.type !== "tracker") return;
+    load();
+    if ((tr.rev || 0) !== (seenRev[tr.id] ?? -1) && !pulling.has(tr.id)) pull(tr.id);
+    const P = $("#docPane"), k = "trk:" + tr.id + (tr.trashedAt ? ":ro" : "");
+    const fresh = P.dataset.key !== k;
+    // a félig kitöltött űrlap és a fókusz megmarad, ha közben frissítés jön
+    const keep = {}; if (!fresh) P.querySelectorAll("[data-tk-in]").forEach(i => keep[i.dataset.tkIn] = i.value);
+    const foc = !fresh && document.activeElement?.dataset?.tkIn, selS = foc ? document.activeElement.selectionStart : 0;
+    const noteFocus = !fresh && document.activeElement?.id === "tkNote";
+    if (noteFocus && !force) return;
+    const sc = narrow() ? P : $("#tkScroll"), top = fresh ? 0 : (sc ? sc.scrollTop : 0);
+    P.dataset.key = k;
+    const K = KIND[tr.kind] || KIND.meter, u = esc(tr.unit || ""), es = list(tr.id), s = stats(tr, es), ro = !!tr.trashedAt;
+    const ed = st.edit && E[tr.id]?.[st.edit] ? E[tr.id][st.edit] : null;
+    const sinceLast = s.last && s.prev && tr.kind === "meter" ? s.last.v - s.prev.v : null;
+    const hero = !es.length ? `<small>Még nincs ${K.one}</small><div class="tkbig">–</div><div class="tksub">Rögzítsd az elsőt lent.</div>`
+      : tr.kind === "meter" ? `<small>Utolsó állás</small><div class="tkbig">${num(s.last.v)}<span>${u}</span></div>
+        <div class="tksub"><span>${dlabel(s.last.d)} ${esc(whenTxt(s.last))}</span>${sinceLast != null ? `<span>Az előző óta <b>+${num(sinceLast)} ${u}</b></span>` : ""}<span>Átlag <b>${num(s.avg)} ${u}/nap</b></span></div>`
+      : tr.kind === "count" ? `<small>Ma</small><div class="tkbig">${num(s.today)}<span>${u}</span></div>
+        <div class="tksub"><span>Utolsó: ${dlabel(s.last.d)} ${esc(whenTxt(s.last))}, <b>${num(s.last.v)} ${u}</b></span><span>Napi átlag <b>${num(s.avg)} ${u}</b></span></div>`
+      : `<small>Utolsó érték</small><div class="tkbig">${num(s.last.v)}<span>${u}</span></div>
+        <div class="tksub"><span>${dlabel(s.last.d)} ${esc(whenTxt(s.last))}</span>${s.prev ? `<span>Előzőhöz képest <b>${s.last.v - s.prev.v >= 0 ? "+" : ""}${num(s.last.v - s.prev.v)} ${u}</b></span>` : ""}</div>`;
+    const lastV = s.last ? s.last.v : "";
+    const form = ro ? "" : `<form class="tkform" id="tkForm" autocomplete="off">
+      <div class="vcell"><label for="tkV">${ed ? "Érték javítása" : K.add} (${u || "szám"})</label><div class="tkval"><input class="field" id="tkV" data-tk-in="v" inputmode="decimal" placeholder="${tr.kind === "meter" && lastV !== "" ? num(lastV) : "0"}" value="${ed ? ed.v : ""}"><span>${u}</span></div></div>
+      <div><label for="tkD">Dátum</label><input class="field" id="tkD" data-tk-in="d" type="date" value="${ed ? ed.d : ymd()}"></div>
+      <div><label for="tkT">Idő</label><input class="field" id="tkT" data-tk-in="t" type="time" value="${ed ? (ed.tm || "") : hm()}"></div>
+      <button class="btn pri" type="submit">${ed ? "Mentés" : "Rögzítés"}</button>
+      <div class="full"><input class="field" id="tkN" data-tk-in="n" placeholder="Megjegyzés (nem kötelező), pl. 60 °C előremenő" value="${ed ? esc(ed.n || "") : ""}"></div>
+      <div class="tkwarn" id="tkWarn" hidden></div>
+      ${ed ? `<div class="tkedit">${icEdit}<span>${dlabel(ed.d)} ${esc(whenTxt(ed))} szerkesztése</span><button class="btn ghost" type="button" data-tk="cancel" style="min-height:34px">Mégse</button></div>` : ""}
+    </form>`;
+    const per = tr.kind === "meter" ? "/nap" : tr.kind === "count" ? "/nap" : "";
+    const statsHtml = !es.length ? "" : tr.kind === "level" ? `<div class="tkgrid">
+        ${stat("Átlag", `${num(s.avg)} ${u}`, st.range ? `utolsó ${st.range} nap` : "összes")}
+        ${stat("Legkisebb", `${num(Math.min(...es.map(e => e.v)))} ${u}`, "")}${stat("Legnagyobb", `${num(Math.max(...es.map(e => e.v)))} ${u}`, "")}
+        ${stat("Mérések", `${es.length}`, `${dlabel(es[0].d)} óta`)}</div>`
+      : `<div class="tkgrid">
+        ${stat(tr.kind === "meter" ? "Ma eddig" : "Ma", `${num(s.today)} ${u}`, tr.kind === "meter" ? "becsült, a leolvasásokból" : "")}
+        ${stat("Utolsó 7 nap", `${num(s.week)} ${u}`, `átlag ${num(s.week / 7)} ${u}/nap`)}
+        ${stat("Ebben a hónapban", `${num(s.month)} ${u}`, MONTHS[new Date().getMonth()])}
+        ${stat("Havi becslés", `${num(s.avg * 30)} ${u}`, tr.price ? `≈ ${Math.round(s.avg * 30 * tr.price).toLocaleString("hu-HU")} Ft` : `${num(s.avg)} ${u}${per} alapján`)}</div>`;
+    P.innerHTML = `<div class="dhead"><button class="ib back" data-act="back" aria-label="Vissza">${I.back}</button><div class="dpath">${esc(pathOf(tr))}</div>
+        <button class="ib" data-tk="csv" aria-label="Export CSV-be" title="Export CSV-be">${I.down}</button><button class="ib" data-tk="menu" aria-label="Követő műveletei">${I.more}</button></div>
+      <div class="dscroll" id="tkScroll"><div class="tkwrap">
+        ${ro ? `<div class="trashbar"><span>Ez a követő a lomtárban van, csak olvasható.</span><button class="mini" data-act="restore" data-id="${tr.id}">Visszaállítás</button></div>` : ""}
+        <div class="tkhead"><input class="dtitle" id="tkName" value="${esc(tr.name)}" placeholder="Követő neve" aria-label="Név" ${ro ? "readonly" : ""}></div>
+        <div class="tkkind">${icG}<span>${K.name} · ${u || "mértékegység nélkül"} · ${es.length} ${K.one}${tr.price ? ` · ${num(tr.price)} Ft/${u}` : ""}</span></div>
+        <div class="tkhero">${hero}${form}</div>
+        ${statsHtml}
+        ${es.length > (tr.kind === "meter" ? 1 : 0) ? chart(tr, s, es) : ""}
+        ${tr.kind === "meter" && es.length > 1 ? periods(tr, es) : ""}
+        ${es.length ? entries(tr, es) : ""}
+        <details class="tkcard" ${tr.content ? "open" : ""}><summary>Megjegyzések<small>beállítások, megfigyelések</small><span class="chev">${I.chev}</span></summary>
+          <textarea class="tknote" id="tkNote" placeholder="Pl. kazánbeállítások, előremenő hőfok, külső hőmérséklet…" ${ro ? "readonly" : ""}>${esc(tr.content || "")}</textarea></details>
+      </div></div>`;
+    if (!fresh) { for (const k2 in keep) { const i = P.querySelector(`[data-tk-in="${k2}"]`); if (i && !(ed && st.justEdit)) i.value = keep[k2]; } }
+    st.justEdit = false;
+    if (foc) { const i = P.querySelector(`[data-tk-in="${foc}"]`); if (i) { i.focus(); try { i.setSelectionRange(selS, selS); } catch (e) {} } }
+    const sc2 = narrow() ? P : $("#tkScroll"); if (sc2) sc2.scrollTop = top;
+    bind(P, tr);
+    checkWarn(tr, es);
+  }
+  const stat = (l, v, sub) => `<div class="tkstat"><small>${l}</small><b>${v}</b><span>${sub}</span></div>`;
+  function chart(tr, s, es) {
+    const u = esc(tr.unit || ""), n = st.range || Math.max(1, Math.ceil((Date.now() - es[0].t) / DAY) + 1);
+    const days = []; for (let i = n - 1; i >= 0; i--) days.push(ymd(new Date(Date.now() - i * DAY)));
+    let first = days.findIndex(k => s.D.has(k)); if (first < 0) first = 0;
+    const shown = days.slice(st.range ? 0 : first);
+    const vals = shown.map(k => s.D.get(k)), max = Math.max(...vals.map(o => o ? o.v : 0), 0.0001);
+    const lo = tr.kind === "level" ? Math.min(...vals.filter(Boolean).map(o => o.v)) * .98 : 0;
+    const h = v => Math.max(2, (v - lo) / (max - lo || 1) * 100);
+    const step = Math.ceil(shown.length / (narrow() ? 6 : 10));
+    const withVal = vals.filter(Boolean), avg = withVal.length ? withVal.reduce((a, o) => a + o.v, 0) / withVal.length : 0;
+    const anyEst = withVal.some(o => o.est);
+    const head = tr.kind === "meter" ? "Napi fogyasztás" : tr.kind === "count" ? "Napi összeg" : "Alakulás";
+    return `<div class="tkcard"><h3>${head}${seg()}</h3>
+      ${anyEst || tr.kind !== "level" ? `<div class="tkleg"><span><i></i>${tr.kind === "meter" ? "Leolvasásokból" : "Bejegyzések"}</span>${anyEst ? `<span><i class="est"></i>Becsült (több napon át nem volt leolvasás)</span>` : ""}</div>` : ""}
+      <div class="tkbars">${tr.kind !== "level" && avg ? `<div class="avg" style="bottom:${h(avg)}%"><span>átlag ${num(avg)}</span></div>` : ""}${shown.map((k, i) => {
+        const o = vals[i];
+        return `<button class="tkbar ${o ? (o.est ? "est" : "") : "zero"}" aria-label="${dlabel(k)}: ${o ? num(o.v) + " " + u : "nincs adat"}"><i style="height:${o ? h(o.v) : 0}%"></i>
+          <span class="tktip"><b>${dlabel(k)}</b><br>${o ? `${num(o.v)} ${u}${o.est ? " (becsült)" : ""}` : "nincs adat"}</span></button>`;
+      }).join("")}</div>
+      <div class="tkaxis">${shown.map((k, i) => `<span>${i % step === 0 ? dshort(k) : ""}</span>`).join("")}</div></div>`;
+  }
+  const seg = () => `<div class="seg" role="group" aria-label="Időszak">${[[7, "7 nap"], [30, "30 nap"], [0, "Mind"]].map(([v, l]) => `<button data-tk="range" data-v="${v}" class="${st.range === v ? "on" : ""}" aria-pressed="${st.range === v}">${l}</button>`).join("")}</div>`;
+  function periods(tr, es) {
+    const u = esc(tr.unit || ""), rows = [];
+    for (let i = 1; i < es.length; i++) {
+      const a = es[i - 1], b = es[i], days = (b.t - a.t) / DAY, dv = b.v - a.v;
+      rows.push({ a, b, dv, days, ap: a.approx || b.approx, rate: days > 0 ? dv / days : 0 });
+    }
+    const big = rows.slice(-12).reverse(), mx = Math.max(...big.map(r => r.rate), .0001);
+    const w = e => esc((whenTxt(e) || "?").toLowerCase());
+    const range = r => r.a.d === r.b.d ? `${dlabel(r.a.d)} ${w(r.a)} – ${w(r.b)}` : `${dlabel(r.a.d)} – ${dlabel(r.b.d)}`;
+    const dur = (d, ap) => (ap ? "~" : "") + (d >= 1 ? `${num(d)} nap` : `${Math.max(1, Math.round(d * 24))} óra`);
+    return `<details class="tkcard" open><summary>Időszakok leolvasástól leolvasásig<small>${rows.length} időszak</small><span class="chev">${I.chev}</span></summary>
+      <table class="tktab"><thead><tr><th>Időszak</th><th class="r">Fogyasztás</th><th class="r hide">Idő</th><th class="r">${u}/nap</th><th class="hide" style="width:22%"></th></tr></thead><tbody>
+      ${big.map(r => `<tr><td>${range(r)}</td><td class="r"><b>${num(r.dv)}</b> ${u}</td><td class="r hide">${dur(r.days, r.ap)}</td><td class="r">${r.ap ? "~" : ""}${num(r.rate)}</td><td class="hide"><span class="bar" style="width:${Math.max(2, r.rate / mx * 100)}%"></span></td></tr>`).join("")}
+      </tbody></table></details>`;
+  }
+  function entries(tr, es) {
+    const u = esc(tr.unit || ""), K = KIND[tr.kind] || KIND.meter;
+    const rev = es.slice().reverse(), shown = st.all ? rev : rev.slice(0, 12);
+    return `<details class="tkcard" open><summary>${K.name === "Óraállás" ? "Leolvasások" : "Bejegyzések"}<small>${es.length} db</small><span class="chev">${I.chev}</span></summary>
+      <div class="tklist">${shown.map(e => {
+        const i = es.indexOf(e), p = es[i - 1], d = tr.kind === "meter" && p ? e.v - p.v : null;
+        return `<div class="tkrow ${st.edit === e.id ? "on" : ""}"><div class="tx"><b>${num(e.v)} ${u}</b><small>${dlabel(e.d)} ${esc(whenTxt(e))}${e.n ? " · " + esc(e.n) : ""}</small></div>
+          ${d != null ? `<div class="dl">+${num(d)}<small>${u}</small></div>` : ""}
+          ${tr.trashedAt ? "" : `<button class="ib" data-tk="edit" data-id="${e.id}" aria-label="Szerkesztés">${icEdit}</button><button class="ib" data-tk="del" data-id="${e.id}" aria-label="Törlés">${icDel}</button>`}</div>`;
+      }).join("")}</div>
+      ${es.length > 12 ? `<button class="btn ghost tkmore" data-tk="all">${st.all ? "Kevesebb" : `Mind a ${es.length} megjelenítése`}</button>` : ""}</details>`;
+  }
+  function checkWarn(tr, es) {
+    const w = $("#tkWarn"), v = $("#tkV"); if (!w || !v) return;
+    const x = parseFloat(String(v.value).replace(",", "."));
+    const d = $("#tkD").value, t = $("#tkT").value;
+    let msg = "";
+    if (tr.kind === "meter" && isFinite(x) && d) {
+      const ts = tsOf({ d, tm: t }), others = es.filter(e => e.id !== st.edit);
+      const before = others.filter(e => e.t <= ts).pop(), after = others.find(e => e.t > ts);
+      if (before && x < before.v) msg = `Kisebb, mint az előző leolvasás (${num(before.v)}). Biztosan jó a szám?`;
+      else if (after && x > after.v) msg = `Nagyobb, mint a következő leolvasás (${num(after.v)}). Ellenőrizd a dátumot.`;
+    }
+    w.hidden = !msg; w.textContent = msg;
+  }
+
+  /* ---------- események ---------- */
+  function bind(P, tr) {
+    const f = P.querySelector("#tkForm");
+    if (f) {
+      f.onsubmit = ev => {
+        ev.preventDefault();
+        const x = parseFloat(String($("#tkV").value).replace(/\s/g, "").replace(",", "."));
+        if (!isFinite(x)) { toast("Adj meg egy számot"); $("#tkV").focus(); return; }
+        const d = $("#tkD").value || ymd(), tm = $("#tkT").value || "";
+        const old = st.edit && E[tr.id]?.[st.edit];
+        const e = old ? { ...old, v: x, d, tm, lb: tm ? "" : old.lb, n: $("#tkN").value.trim() } : { id: uid(), v: x, d, tm, lb: "", n: $("#tkN").value.trim(), s: 0 };
+        put(tr.id, e); st.edit = null;
+        P.dataset.key = ""; draw(true);
+        toast(old ? "Javítva" : `Rögzítve: ${num(x)} ${tr.unit || ""}`.trim());
+        if (!narrow()) $("#tkV")?.focus();
+      };
+      ["tkV", "tkD", "tkT"].forEach(id => { const i = P.querySelector("#" + id); if (i) i.oninput = () => checkWarn(tr, list(tr.id)); });
+    }
+    const nm = P.querySelector("#tkName");
+    if (nm && !tr.trashedAt) nm.oninput = () => { tr.name = nm.value; save(tr.id); renderListSoon(); };
+    const nt = P.querySelector("#tkNote");
+    if (nt && !tr.trashedAt) nt.oninput = () => { tr.content = nt.value; save(tr.id); };
+    P.querySelectorAll("[data-tk]").forEach(b => b.onclick = ev => act(b.dataset.tk, b, tr, ev));
+  }
+  function act(a, b, tr, ev) {
+    if (a === "range") { st.range = +b.dataset.v; draw(true); return; }
+    if (a === "all") { st.all = !st.all; draw(true); return; }
+    if (a === "cancel") { st.edit = null; P().dataset.key = ""; draw(true); return; }
+    if (a === "edit") { st.edit = b.dataset.id; st.justEdit = true; P().dataset.key = ""; draw(true); const v = $("#tkV"); if (v) { v.focus(); v.select(); } return; }
+    if (a === "del") {
+      const e = E[tr.id]?.[b.dataset.id]; if (!e) return;
+      del(tr.id, e.id); if (st.edit === e.id) st.edit = null; draw(true);
+      toast(`${num(e.v)} ${tr.unit || ""} törölve`, { label: "Visszavonás", undo: true, fn: () => { put(tr.id, e); draw(true); } });
+      return;
+    }
+    if (a === "csv") { exportCsv(tr); return; }
+    if (a === "menu") {
+      menu(b, [
+        { label: "Beállítások (egység, ár, fajta)", icon: I.gear, act: () => settingsDlg(tr) },
+        { label: "Mérések beillesztése szövegből", icon: I.paste, act: () => pasteDlg(tr) },
+        { label: "Áthelyezés…", icon: I.move, act: () => moveAsk(tr.id) },
+        { label: "Export CSV-be", icon: I.down, act: () => exportCsv(tr) },
+        "-", { label: "Lomtárba", icon: I.trash, danger: true, act: () => trashWithUndo(tr.id) }]);
+    }
+  }
+  const P = () => $("#docPane");
+  function exportCsv(tr) {
+    const rows = [["datum", "ido", "napszak", "ertek", "egyseg", "megjegyzes"]].concat(list(tr.id).map(e => [e.d, e.tm || "", e.lb || "", String(e.v).replace(".", ","), tr.unit || "", (e.n || "").replace(/[;\n]/g, " ")]));
+    const data = "﻿" + rows.map(r => r.join(";")).join("\n"), name = fileSafe(nameOf(tr)) + ".csv";
+    if (window.AndroidBridge && AndroidBridge.saveText) AndroidBridge.saveText(name, data);
+    else { download(name, data, "text/csv"); toast("CSV elkészült"); }
+  }
+  // „2026-11-24 09:00 1309 megjegyzés”, „2026.11.24 reggel 1309”, „nov. 24 este 1313” is jó
+  const MON = { jan: 1, feb: 2, febr: 2, "már": 3, marc: 3, "márc": 3, "ápr": 4, apr: 4, "máj": 5, maj: 5, "jún": 6, jun: 6, "júl": 7, jul: 7, aug: 8, szep: 9, szept: 9, okt: 10, nov: 11, dec: 12 };
+  function parseLines(txt) {
+    const out = [], yNow = new Date().getFullYear();
+    txt.split(/\n/).forEach((ln, i) => {
+      ln = ln.replace(/\|/g, " ").replace(/m³|m3|kwh/gi, " ").trim(); if (!ln) return;
+      let y, m, d, rest;
+      let mm = ln.match(/^(\d{4})[.\-/ ]\s*(\d{1,2})[.\-/ ]\s*(\d{1,2})\.?\s*(.*)$/);
+      if (mm) { [, y, m, d, rest] = mm; }
+      else if ((mm = ln.match(/^(?:(\d{4})\.?\s*)?([a-záéíóöőúüű]+)\.?\s*(\d{1,2})\.?\s*(.*)$/i)) && MON[mm[2].toLowerCase().slice(0, 4).replace(/\.$/, "")] || (mm && MON[mm[2].toLowerCase().slice(0, 3)])) {
+        y = mm[1] || yNow; m = MON[mm[2].toLowerCase().slice(0, 4)] || MON[mm[2].toLowerCase().slice(0, 3)]; d = mm[3]; rest = mm[4];
+      } else return;
+      const nums = [...rest.matchAll(/(\d{1,2}:\d{2})|(-?\d+(?:[.,]\d+)?)/g)];
+      const tmM = nums.find(x => x[1]), vM = nums.find(x => x[2]);
+      if (!vM) return;
+      const lbM = rest.match(/\b(reggel|délelőtt|délben|délután|este|éjjel|éjszaka)\b/i);
+      const note = rest.replace(tmM ? tmM[0] : "", "").replace(vM[0], "").replace(lbM ? lbM[0] : "", "").replace(/^[\s–\-:,]+|[\s–\-:,]+$/g, "");
+      out.push({ id: uid(), d: `${y}-${p2(+m)}-${p2(+d)}`, tm: tmM ? tmM[1].padStart(5, "0") : "", lb: lbM ? lbM[1].toLowerCase().replace(/^./, c => c.toUpperCase()) : "", v: parseFloat(vM[2].replace(",", ".")), n: note, s: i });
+    });
+    return out;
+  }
+  async function pasteDlg(tr) {
+    const r = await modal({
+      title: "Mérések beillesztése", ok: "Hozzáadás",
+      body: `<p>Soronként egy mérés: dátum, opcionálisan idő vagy napszak, érték, megjegyzés. Például:<br><code>2026-11-24 09:00 1309</code> · <code>2026.11.26 délután 1331</code></p><textarea class="field" id="pt" aria-label="Mérések"></textarea>`,
+      onOpen: ov => ov.querySelector("#pt").focus(),
+      read: ov => { const xs = parseLines(ov.querySelector("#pt").value); if (!xs.length) { toast("Nem találtam felismerhető sort"); return null; } return { v: xs }; }
+    });
+    if (!r) return;
+    const obj = {}; r.v.forEach(e => { e.m = Date.now(); obj[e.id] = e; });
+    Object.assign(E[tr.id] = E[tr.id] || {}, obj); store();
+    for (const id in obj) queuePath(`trk/${tr.id}/${id}`, obj[id]);
+    bump(tr.id); P().dataset.key = ""; draw(true); toast(`${r.v.length} mérés hozzáadva`);
+  }
+  async function settingsDlg(tr) {
+    let kind = tr.kind || "meter";
+    const r = await modal({
+      title: "Követő beállításai", ok: "Mentés",
+      body: kindPick(kind) + `<div class="d2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">
+        <div><label class="dl" for="tu" style="display:block;font-size:12.5px;font-weight:600;color:var(--subtle);margin:0 0 6px">Mértékegység</label><input class="field" id="tu" value="${esc(tr.unit || "")}" maxlength="12"></div>
+        <div><label class="dl" for="tp" style="display:block;font-size:12.5px;font-weight:600;color:var(--subtle);margin:0 0 6px">Egységár (Ft, nem kötelező)</label><input class="field" id="tp" inputmode="decimal" value="${tr.price || ""}"></div></div>`,
+      onOpen: ov => { ov.querySelectorAll("[data-kind]").forEach(b => b.onclick = () => { kind = b.dataset.kind; ov.querySelectorAll("[data-kind]").forEach(x => x.setAttribute("aria-pressed", x === b)); }); ov.querySelector("#tu").focus(); },
+      read: ov => ({ unit: ov.querySelector("#tu").value.trim(), price: parseFloat(ov.querySelector("#tp").value.replace(",", ".")) || 0 })
+    });
+    if (!r) return;
+    Object.assign(tr, { kind, unit: r.unit, price: r.price }); save(tr.id); P().dataset.key = ""; draw(true); renderListSoon();
+  }
+  const kindPick = cur => `<div class="kinds" role="group" aria-label="Fajta">${Object.entries(KIND).map(([k, o]) =>
+    `<button type="button" data-kind="${k}" aria-pressed="${k === cur}">${k === "meter" ? icG : k === "count" ? icSum : icLine}<span><b>${o.name}</b><small>${o.hint}</small></span></button>`).join("")}</div>`;
+  async function create(parent) {
+    let kind = "meter";
+    const r = await modal({
+      title: "Új követő",
+      ok: "Létrehozás",
+      body: `<input class="field" id="tn" placeholder="Név, pl. Gázóra" maxlength="60" aria-label="Név" style="margin-bottom:12px">${kindPick(kind)}
+        <input class="field" id="tu" placeholder="Mértékegység, pl. m³" maxlength="12" aria-label="Mértékegység" value="m³" style="margin-top:12px">`,
+      onOpen: ov => {
+        const tu = ov.querySelector("#tu");
+        ov.querySelectorAll("[data-kind]").forEach(b => b.onclick = () => { kind = b.dataset.kind; ov.querySelectorAll("[data-kind]").forEach(x => x.setAttribute("aria-pressed", x === b)); if (!tu.dataset.touched) tu.value = KIND[kind].unit; });
+        tu.oninput = () => tu.dataset.touched = "1";
+        const n = ov.querySelector("#tn"); n.focus(); n.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); ov.querySelector("[data-ok]").click(); } };
+      },
+      read: ov => { const n = ov.querySelector("#tn").value.trim(); if (!n) { ov.querySelector("#tn").focus(); return null; } return { n, u: ov.querySelector("#tu").value.trim() }; }
+    });
+    if (!r) return;
+    const id = uid(), now = Date.now();
+    items[id] = { id, type: "tracker", parentId: parent || null, name: r.n, content: "", modified: now, created: now, trashedAt: null, pinned: false, color: "", snapAt: now, base: 0, kind, unit: r.u, price: 0, rev: 0 };
+    load(); E[id] = {}; seenRev[id] = 0; store();
+    queue(id); if (parent) S.open.add(parent);
+    closeSheet(); openDoc(id); setTimeout(() => $("#tkV")?.focus(), 60);
+  }
+  // JSON-import: a fájl „trk” részében érkező mérések
+  function importEntries(trk) {
+    load(); let n = 0;
+    for (const [tid, es] of Object.entries(trk || {})) {
+      if (!es || typeof es !== "object") continue;
+      E[tid] = E[tid] || {};
+      for (const [id, e] of Object.entries(es)) { if (!e || !e.d) continue; e.id = id; e.m = e.m || Date.now(); E[tid][id] = e; queuePath(`trk/${tid}/${id}`, e); n++; }
+      if (items[tid]) bump(tid);
+    }
+    store(); return n;
+  }
+  return { draw, row, tnode, trackers, create, dropAll, importEntries, lastTxt, icon: icG, pull, dump: () => { load(); return E; } };
+})();
+/* === KÖVETŐK MODUL VÉGE === */
 
 /* === ADOMÁNYOK MODUL ===
    Csak a DON_USERS-ben felsorolt felhasználóknak jelenik meg. Adatok: users/<uid>/don/{e,c} (a Firebase-szabály szerint csak a saját fiók éri el).
