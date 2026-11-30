@@ -290,6 +290,11 @@ textarea.doc::placeholder{color:var(--subtle)}
 .prev ul.chk{list-style:none;padding-left:2px}
 .prev li.task{display:flex;align-items:flex-start;gap:12px;margin:3px 0}
 .prev li.task.done span{color:var(--subtle);text-decoration:line-through}
+/* MillToDo-feladat (!! sor) és beszúrt kép */
+.prev li.task.todo .cb{border-radius:50%;border-color:#34d399}
+.prev li.task.todo .cb[aria-pressed="true"]{background:linear-gradient(135deg,#34d399,#22d3ee);border-color:transparent}
+.prev li.task.todo span.todochip{margin-left:auto;flex:none;font-size:11px;font-weight:600;color:#34d399;border:1px solid color-mix(in srgb,#34d399 45%,transparent);border-radius:999px;padding:1px 8px;text-decoration:none;align-self:center}
+.prev img.nimg{display:block;max-width:100%;max-height:420px;border-radius:12px;margin:8px 0;border:1px solid var(--line2);background:var(--surface)}
 .cb{width:22px;height:22px;margin-top:3px;flex:none;border-radius:7px;border:1.5px solid var(--line2);background:transparent;display:grid;place-items:center;padding:0;position:relative;transition:background-color var(--t-mid) var(--ease-out),border-color var(--t-mid) var(--ease-out),transform var(--t-fast) var(--ease-out)}
 .cb::after{content:"";position:absolute;inset:-11px}
 .cb:active{transform:scale(.9)}
@@ -1471,6 +1476,12 @@ function md(src) {
   const close = () => { if (list) { out += list === "chk" ? "</ul>" : `</${list}>`; list = null; } };
   (src || "").split("\n").forEach((ln, i) => {
     let m;
+    if ((m = ln.match(/^\s*!!\s+(.*?)\s*(?:‹t:[a-z0-9]+›)?\s*$/))) {   // MillToDo-feladat
+      open("chk"); const on = /^~~.*~~$/.test(m[1]), txt = on ? m[1].slice(2, -2) : m[1];
+      out += `<li class="task todo ${on ? "done" : ""}"><button class="cb" data-check="${i}" aria-pressed="${on}" aria-label="${on ? "Kész" : "Nincs kész"}">${on ? CHECK : ""}</button><span>${inline(txt)}</span><span class="todochip">MillToDo</span></li>`;
+      return;
+    }
+    if ((m = ln.match(/^\s*!\[[^\]]*\]\(img:([A-Za-z0-9_-]+)\)\s*$/))) { close(); out += `<img class="nimg" data-img="${m[1]}" alt="">`; return; }
     if ((m = ln.match(/^\s*[-*] \[( |x|X)\] ?(.*)$/))) {
       open("chk"); const on = m[1] !== " ";
       out += `<li class="task ${on ? "done" : ""}"><button class="cb" data-check="${i}" aria-pressed="${on}" aria-label="${on ? "Kész" : "Nincs kész"}">${on ? CHECK : ""}</button><span>${inline(m[2])}</span></li>`;
@@ -1524,7 +1535,9 @@ ${S.preview ? "" : `<button class="ib" data-fmt="h" aria-label="Címsor" title="
           <button class="ib" data-fmt="i" aria-label="Dőlt" title="Dőlt (Ctrl I)"><i style="font-family:Georgia,serif">I</i></button>
           <span class="tsep"></span>
           <button class="ib" data-fmt="ul" aria-label="Felsorolás" title="Felsorolás">${I.list}</button>
-          <button class="ib" data-fmt="task" aria-label="Teendő" title="Teendő">${I.check}</button>`}
+          <button class="ib" data-fmt="task" aria-label="Teendő" title="Teendő">${I.check}</button>
+          <button class="ib" data-fmt="todo" aria-label="MillToDo-feladat" title="Feladat a MillToDo-ba (!!)" style="color:#34d399;font-weight:800">!!</button>
+          <button class="ib" data-act="addImg" aria-label="Kép" title="Kép beszúrása">${ic('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>')}</button>`}
           <div class="seg" title="Ctrl E"><button data-act="read" class="${S.preview ? "on" : ""}" aria-pressed="${S.preview}">Olvasó</button><button data-act="edit" class="${S.preview ? "" : "on"}" aria-pressed="${!S.preview}">Szerkesztő</button></div>
         </div>`}
         ${S.preview || ro ? '<div class="prev" id="prev"></div>' : '<textarea class="doc" id="dc" placeholder="Kezdj el írni… (- [ ] teendő, # címsor, #címke)" aria-label="Jegyzet szövege"></textarea>'}
@@ -1545,7 +1558,7 @@ ${S.preview ? "" : `<button class="ib" data-fmt="h" aria-label="Címsor" title="
     const a = dc.selectionStart, b = dc.selectionEnd, foc = document.activeElement === dc;
     dc.value = d.content; if (foc) dc.setSelectionRange(Math.min(a, dc.value.length), Math.min(b, dc.value.length));
   }
-  if (pv) { const h = md(d.content); if (pv.dataset.src !== d.content) { pv.innerHTML = h; pv.dataset.src = d.content; } }
+  if (pv) { const h = md(d.content); if (pv.dataset.src !== d.content) { pv.innerHTML = h; pv.dataset.src = d.content; loadImgs(pv); } }
   $("#dpath").textContent = (d.trashedAt ? "Lomtár › " : "") + pathOf(d);
   const pin = $("#pinBtn"); if (pin) { pin.classList.toggle("on", d.pinned); pin.setAttribute("aria-pressed", d.pinned); pin.title = d.pinned ? "Kitűzés megszüntetése" : "Kitűzés"; }
   const c = colorOf(d.color);
@@ -1602,11 +1615,11 @@ function fmtAct(f) {
     return;
   }
   const ls = v.lastIndexOf("\n", a - 1) + 1, le0 = v.indexOf("\n", b), le = le0 < 0 ? v.length : le0;
-  const pre = { h: "## ", ul: "- ", task: "- [ ] " }[f];
+  const pre = { h: "## ", ul: "- ", task: "- [ ] ", todo: "!! " }[f];
   const lines = v.slice(ls, le).split("\n");
   const all = lines.every(l => l.startsWith(pre));
   const out = lines.map(l => {
-    const bare = l.replace(/^(#{1,3} |[-*] \[[ xX]\] |[-*] )/, "");
+    const bare = l.replace(/^(#{1,3} |[-*] \[[ xX]\] |[-*] |!! )/, "");
     return all ? l.slice(pre.length) : pre + (f === "h" ? l.replace(/^#{1,3} /, "") : bare);
   }).join("\n");
   replaceRange(ta, ls, le, out);
@@ -1615,9 +1628,46 @@ function toggleCheck(line) {
   const d = items[S.doc]; if (!d || d.trashedAt) return;
   const ls = d.content.split("\n");
   if (!ls[line]) return;
-  ls[line] = ls[line].replace(/\[( |x|X)\]/, m => (m === "[ ]" ? "[x]" : "[ ]"));
+  if (/^\s*!!\s/.test(ls[line])) ls[line] = ls[line].replace(/^(\s*!!\s+)(.*?)(\s*‹t:[a-z0-9]+›)?\s*$/, (m0, a, b, c) => a + (/^~~.*~~$/.test(b) ? b.slice(2, -2) : "~~" + b + "~~") + (c || ""));
+  else ls[line] = ls[line].replace(/\[( |x|X)\]/, m => (m === "[ ]" ? "[x]" : "[ ]"));
   d.content = ls.join("\n"); save(d.id); renderDoc(); renderListSoon();
 }
+
+/* ===== Képek a jegyzetben: users/<uid>/img/<id>, ugyanott, ahol a MillToDo is tárolja ===== */
+const IMGC = new Map();
+async function loadImgs(root) {
+  for (const im of root.querySelectorAll("img[data-img]")) {
+    const id = im.dataset.img;
+    if (IMGC.has(id)) { im.src = IMGC.get(id); continue; }
+    try { await ensureToken(); const r = await fetch(url("img/" + id)); const v = r.ok ? await r.json() : null; if (v) { IMGC.set(id, v); im.src = v; } } catch (e) {}
+  }
+}
+function shrinkImg(file) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); res(c.toDataURL("image/jpeg", 0.72)); }; im.onerror = rej; im.src = fr.result; };
+    fr.onerror = rej; fr.readAsDataURL(file);
+  });
+}
+function addImage() {
+  const d = items[S.doc]; if (!d || d.trashedAt) return;
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.multiple = true;
+  inp.onchange = async () => {
+    let add = "";
+    for (const f of inp.files) {
+      if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|gif|heic)$/i.test(f.name)) continue;
+      try { const v = await shrinkImg(f); const id = "i" + uid().replace(/-/g, "").slice(0, 11); IMGC.set(id, v); queuePath("img/" + id, v); add += `\n![](img:${id})\n`; } catch (e) { toast("Ezt a képet nem sikerült beolvasni"); }
+    }
+    if (!add) return;
+    const c = items[S.doc]; if (!c) return;
+    const ta = $("#dc");
+    if (ta) { const a = ta.selectionStart; replaceRange(ta, a, ta.selectionEnd, add); }
+    else { c.content = (c.content || "").replace(/\s*$/, "") + add; save(c.id); renderDoc(); }
+    toast("Kép beszúrva");
+  };
+  inp.click();
+}
+window.appOpenNote = id => { if (items[id] && !items[id].trashedAt) openDoc(id); };
 
 /* ===== Navigáció ===== */
 function openDoc(id) {
@@ -1961,6 +2011,7 @@ document.addEventListener("click", e => {
   const a = t.closest("a[data-url]"); if (a) { e.preventDefault(); openUrl(a.dataset.url); return; }
   const ck = t.closest("[data-check]"); if (ck) { toggleCheck(+ck.dataset.check); return; }
   const fm = t.closest("[data-fmt]"); if (fm) { fmtAct(fm.dataset.fmt); return; }
+  if (t.closest('[data-act="addImg"]')) { addImage(); return; }
   const th = t.closest("[data-theme-set]"); if (th) { lsSet("millnotes.theme", th.dataset.themeSet); applyTheme(); renderSettings(true); return; }
   const sw = t.closest("[data-switch]"); if (sw) { setSwitch(sw.dataset.switch); return; }
   const sg = t.closest("[data-seg]"); if (sg) { setPref(sg.dataset.seg, sg.dataset.v); return; }
@@ -2914,6 +2965,7 @@ async function init() {
   if (pending()) flush();
   setInterval(() => { purge(); fetchConf(); if (S.view !== "search") renderListSoon(); }, 60000);
   try { if (window.AndroidBridge && AndroidBridge.takeShared) { const s = JSON.parse(AndroidBridge.takeShared() || "null"); if (s) appShareIn(s.subject, s.text); } } catch (e) {}
+  try { if (window.AndroidBridge && AndroidBridge.takeOpen) { const id = AndroidBridge.takeOpen(); if (id) setTimeout(() => appOpenNote(id), 300); } } catch (e) {}
 }
 init();
 </script>

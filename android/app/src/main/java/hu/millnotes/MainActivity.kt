@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
     private var pendingFileChooser: ValueCallback<Array<Uri>>? = null
     private var pendingSaveText: String? = null
     private var pendingShared: String? = null   // más appból megosztott szöveg, amíg az oldal betölt
+    private var pendingOpen: String? = null     // a MillToDo-ból kért jegyzet azonosítója
     private var pageReady = false
 
     // Import: fájl kiválasztása
@@ -66,6 +67,14 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun openUrl(url: String) = runOnUiThread { openExternal(url) }
 
+        // A MillToDo „Megnyitás a MillNotes-ban” gombjával kért jegyzet
+        @JavascriptInterface
+        fun takeOpen(): String {
+            val s = pendingOpen ?: ""
+            pendingOpen = null
+            return s
+        }
+
         // Az oldal induláskor elkéri a közben érkezett megosztott szöveget
         @JavascriptInterface
         fun takeShared(): String {
@@ -84,6 +93,14 @@ class MainActivity : ComponentActivity() {
         } catch (e: ActivityNotFoundException) {
             Toast.makeText(this, "Nincs böngésző a link megnyitásához", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    // A MillToDo-ból: egy adott jegyzet megnyitása
+    private fun handleOpen(intent: Intent?) {
+        val id = intent?.getStringExtra("openNote") ?: return
+        intent.removeExtra("openNote")
+        if (pageReady) web.evaluateJavascript("window.appOpenNote && window.appOpenNote(${JSONObject.quote(id)})", null)
+        else pendingOpen = id
     }
 
     // Más appból (Megosztás → MillNotes) érkező szöveg
@@ -151,12 +168,14 @@ class MainActivity : ComponentActivity() {
         })
 
         handleShare(intent)
+        handleOpen(intent)
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html")
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleShare(intent)
+        handleOpen(intent)
     }
 
     // Háttérbe kerülés előtt minden helyben mentődik, és elindul a feltöltés
