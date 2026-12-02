@@ -818,7 +818,7 @@ const themeTiles = (cur, attr = "data-theme-set") => THEMES.map(t => `<button cl
 /* ===== Állapot ===== */
 const S = { view: "folder", folder: null, tag: null, q: "", doc: null, open: new Set(), focus: false,
   sort: lsGet("millnotes.sort") || "modified", preview: lsGet("millnotes.preview") === "1" };
-let items = {}, dirty = new Set(), hq = {}, sentMod = new Map(), known = {};   // known: a szerveren utoljára látott változat ideje
+let items = {}, dirty = new Set(), hq = {}, sentMod = new Map(), sentAll = new Map(), known = {};   // known: a szerveren utoljára látott változat ideje
 let hash = null, es = null, conn = "connecting", flushing = false, flushAgain = false, flushT = null, retryT = null, failN = 0;
 let seen = new Set(), firstList = true, lastRemote = 0, synced = false;
 
@@ -988,7 +988,7 @@ async function flush() {
       if (dirty.size) {
         const id = dirty.values().next().value, it = items[id];
         dirty.delete(id);
-        if (it) sentMod.set(id, it.modified);
+        if (it) { sentMod.set(id, it.modified); const h = sentAll.get(id) || []; h.push(it.modified); if (h.length > 50) h.shift(); sentAll.set(id, h); }
         try { await req("items/" + id, it ? "PUT" : "DELETE", it ? JSON.stringify(it) : undefined); if (it) known[id] = it.modified; }
         catch (e) { dirty.add(id); throw e; }
         continue;
@@ -1030,6 +1030,8 @@ function merge(id, raw) {
   const r = norm(raw); if (!r) return;
   const l = items[id], k = known[id] || 0;
   if (r.modified >= k) known[id] = r.modified;
+  // a saját, korábban elküldött változatunk késve érkező visszhangja: a helyi szöveg frissebb, nem írjuk felül
+  if (l && (l.modified || 0) >= (r.modified || 0) && (sentAll.get(id) || []).includes(r.modified)) return;
   if (l && dirty.has(id)) {
     if (sentMod.get(id) === r.modified) return;        // a saját, korábban elküldött változatunk visszhangja
     const localWins = (l.modified || 0) >= (r.modified || 0);
