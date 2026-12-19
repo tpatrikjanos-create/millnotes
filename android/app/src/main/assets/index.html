@@ -293,6 +293,9 @@ textarea.doc::placeholder{color:var(--subtle)}
 /* MillToDo-feladat (!! sor) és beszúrt kép */
 .prev li.task.todo .cb{border-radius:50%;border-color:#34d399}
 .prev li.task.todo .cb[aria-pressed="true"]{background:linear-gradient(135deg,#34d399,#22d3ee);border-color:transparent}
+.mtchip{border:0;cursor:pointer;background:color-mix(in srgb,var(--muted) 14%,transparent);color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;min-height:24px}
+.mtchip.on{background:color-mix(in srgb,#34d399 16%,transparent);color:#34d399}
+.pdot{width:10px;height:10px;border-radius:50%;flex:none}
 .prev li.task.todo span.todochip{margin-left:auto;flex:none;font-size:11px;font-weight:600;color:#34d399;border:1px solid color-mix(in srgb,#34d399 45%,transparent);border-radius:999px;padding:1px 8px;text-decoration:none;align-self:center}
 .prev img.nimg{display:block;max-width:100%;max-height:420px;border-radius:12px;margin:8px 0;border:1px solid var(--line2);background:var(--surface)}
 .cb{width:22px;height:22px;margin-top:3px;flex:none;border-radius:7px;border:1.5px solid var(--line2);background:transparent;display:grid;place-items:center;padding:0;position:relative;transition:background-color var(--t-mid) var(--ease-out),border-color var(--t-mid) var(--ease-out),transform var(--t-fast) var(--ease-out)}
@@ -895,6 +898,12 @@ function norm(r) {
   const o = { id: String(r.id), type: r.type, parentId: r.parentId || null, name: String(r.name ?? ""), content: String(r.content ?? ""),
     modified: +r.modified || 0, created: +r.created || +r.modified || Date.now(), trashedAt: r.trashedAt || null,
     pinned: !!r.pinned, color: r.color || "", snapAt: +r.snapAt || 0, base: +r.base || 0 };
+  if (r.todo && typeof r.todo === "object" && r.type !== "tracker") o.todo = { on: !!r.todo.on, proj: r.todo.proj ? String(r.todo.proj) : null };
+  if (r.type === "doc" && r.tl && typeof r.tl === "object") {   // MillToDo-kapcsolat: feladatId → sor
+    const tl = {};
+    for (const k in r.tl) { const v = r.tl[k]; if (!v || typeof v !== "object" || !/^[A-Za-z0-9_-]+$/.test(k)) continue; const e = { x: String(v.x ?? ""), i: +v.i || 0, d: !!v.d, c: +v.c || 0 }; if (v.off) e.off = 1; if (v.m) e.m = +v.m; tl[k] = e; }
+    o.tl = tl;
+  }
   if (r.type === "tracker") Object.assign(o, { kind: ["meter", "count", "level"].includes(r.kind) ? r.kind : "meter", unit: String(r.unit ?? ""), price: +r.price || 0, rev: +r.rev || 0 });
   return o;
 }
@@ -1073,6 +1082,7 @@ function onRemote(type, { path, data }) {
     }
   }
   if (conn !== "open") conn = "open";
+  if (synced) MT.migrateAll();
   saveSoon(); syncUI(); render();
 }
 
@@ -1105,6 +1115,7 @@ function create(type, name, p, content = "") {
   const id = uid(), now = Date.now();
   items[id] = { id, type, parentId: p || null, name: type === "folder" ? uniqFolder(p || null, name, null) : name, content, modified: now, created: now, trashedAt: null, pinned: false, color: "", snapAt: now, base: 0 };
   if (p) S.open.add(p);
+  if (type === "doc" && p && items[p] && items[p].todo && items[p].todo.on) items[id].todo = { on: true, proj: items[p].todo.proj || null };
   queue(id);
   return id;
 }
@@ -1472,7 +1483,7 @@ function inline(s) {
     .replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)])/g, '<a href="$1" data-url="$1">$1</a>')
     .replace(TAG_RE, (m, a, t) => `${a}<span class="tag" data-tag="${t.toLowerCase()}">#${t}</span>`);
 }
-function md(src) {
+function md(src, lm) {
   let out = "", list = null;
   const open = k => { if (list !== k) { close(); out += k === "chk" ? '<ul class="chk">' : `<${k}>`; list = k; } };
   const close = () => { if (list) { out += list === "chk" ? "</ul>" : `</${list}>`; list = null; } };
@@ -1486,7 +1497,8 @@ function md(src) {
     if ((m = ln.match(/^\s*!\[[^\]]*\]\(img:([A-Za-z0-9_-]+)\)\s*$/))) { close(); out += `<img class="nimg" data-img="${m[1]}" alt="">`; return; }
     if ((m = ln.match(/^\s*[-*] \[( |x|X)\] ?(.*)$/))) {
       open("chk"); const on = m[1] !== " ";
-      out += `<li class="task ${on ? "done" : ""}"><button class="cb" data-check="${i}" aria-pressed="${on}" aria-label="${on ? "Kész" : "Nincs kész"}">${on ? CHECK : ""}</button><span>${inline(m[2])}</span></li>`;
+      const chip = lm && lm[i] != null ? `<span class="todochip">${esc(lm[i])}</span>` : "";
+      out += `<li class="task ${chip ? "todo" : ""} ${on ? "done" : ""}"><button class="cb" data-check="${i}" aria-pressed="${on}" aria-label="${on ? "Kész" : "Nincs kész"}">${on ? CHECK : ""}</button><span>${inline(m[2])}</span>${chip}</li>`;
       return;
     }
     if ((m = ln.match(/^\s*[-*] (.*)$/))) { open("ul"); out += `<li>${inline(m[1])}</li>`; return; }
@@ -1537,8 +1549,7 @@ ${S.preview ? "" : `<button class="ib" data-fmt="h" aria-label="Címsor" title="
           <button class="ib" data-fmt="i" aria-label="Dőlt" title="Dőlt (Ctrl I)"><i style="font-family:Georgia,serif">I</i></button>
           <span class="tsep"></span>
           <button class="ib" data-fmt="ul" aria-label="Felsorolás" title="Felsorolás">${I.list}</button>
-          <button class="ib" data-fmt="task" aria-label="Teendő" title="Teendő">${I.check}</button>
-          <button class="ib" data-fmt="todo" aria-label="MillToDo-feladat" title="Feladat a MillToDo-ba (!!)" style="color:#34d399;font-weight:800">!!</button>
+          <button class="ib" data-fmt="task" aria-label="Teendő" title="Teendő (a ☐ jelre koppintva kipipálható)">${I.check}</button>
           <button class="ib" data-act="addImg" aria-label="Kép" title="Kép beszúrása">${ic('<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>')}</button>`}
           <div class="seg" title="Ctrl E"><button data-act="read" class="${S.preview ? "on" : ""}" aria-pressed="${S.preview}">Olvasó</button><button data-act="edit" class="${S.preview ? "" : "on"}" aria-pressed="${!S.preview}">Szerkesztő</button></div>
         </div>`}
@@ -1551,22 +1562,22 @@ ${S.preview ? "" : `<button class="ib" data-fmt="h" aria-label="Címsor" title="
       dt.onkeydown = e => { if (e.key === "Enter" || (e.key === "ArrowDown" && dt.selectionStart === dt.value.length)) { e.preventDefault(); const dc = $("#dc"); if (dc) { dc.focus(); dc.setSelectionRange(0, 0); } } };
     }
     const dc = $("#dc");
-    if (dc) { dc.oninput = onDocInput; dc.onkeydown = onDocKey; dc.onblur = () => { if (/!!/.test(dc.value)) MT.scanSoon(S.doc, true); }; }
+    if (dc) { dc.oninput = onDocInput; dc.onkeydown = onDocKey; dc.onclick = onDocTap; dc.onblur = () => MT.syncSoon(S.doc, true); }
     $("#dscroll").scrollTop = 0; $("#docPane").scrollTop = 0;
   }
   const dt = $("#dt"), dc = $("#dc"), pv = $("#prev");
   if (dt.value !== d.name && document.activeElement !== dt) dt.value = d.name;
-  if (dc && dc.value !== d.content) {   // távoli változás: a kurzor helye megmarad
+  if (dc && dc.value !== toView(d.content)) {   // távoli változás: a kurzor helye megmarad
     const a = dc.selectionStart, b = dc.selectionEnd, foc = document.activeElement === dc;
-    dc.value = d.content; if (foc) dc.setSelectionRange(Math.min(a, dc.value.length), Math.min(b, dc.value.length));
+    dc.value = toView(d.content); if (foc) dc.setSelectionRange(Math.min(a, dc.value.length), Math.min(b, dc.value.length));
   }
-  if (pv) { const h = md(d.content); if (pv.dataset.src !== d.content) { pv.innerHTML = h; pv.dataset.src = d.content; loadImgs(pv); } }
+  if (pv) { const lm = MT.lineMap(d), sig = d.content + "|" + JSON.stringify(lm); if (pv.dataset.src !== sig) { pv.innerHTML = md(d.content, lm); pv.dataset.src = sig; loadImgs(pv); } }
   $("#dpath").textContent = (d.trashedAt ? "Lomtár › " : "") + pathOf(d);
   const pin = $("#pinBtn"); if (pin) { pin.classList.toggle("on", d.pinned); pin.setAttribute("aria-pressed", d.pinned); pin.title = d.pinned ? "Kitűzés megszüntetése" : "Kitűzés"; }
   const c = colorOf(d.color);
   $("#dmeta").innerHTML = (d.color ? `<span class="cdot" style="background:${c.c}"></span><span>${c.name}</span><span>·</span>` : "") +
     `<span>Létrehozva ${rel(d.created)}</span><span>·</span><span>Módosítva ${rel(d.modified)}</span>` +
-    tagsOf(d).map(t => `<span class="chip tagtxt" data-tag="${esc(t)}">#${esc(t)}</span>`).join("");
+    tagsOf(d).map(t => `<span class="chip tagtxt" data-tag="${esc(t)}">#${esc(t)}</span>`).join("") + MT.headChip(d);
   autosize(); footUI(); renderTop();
 }
 
@@ -1582,12 +1593,21 @@ function autosize() {
   const sc = narrow() ? $("#docPane") : $("#dscroll"), top = sc.scrollTop;
   dc.style.height = "auto"; dc.style.height = dc.scrollHeight + "px"; sc.scrollTop = top;
 }
+/* a szerkesztőben a teendő sor ☐ / ☑ jellel látszik, tárolva „- [ ] ” / „- [x] ” */
+const toView = s => String(s || "").replace(/^([ \t]*)[-*] \[ \](?: |$)/gm, "$1☐ ").replace(/^([ \t]*)[-*] \[[xX]\](?: |$)/gm, "$1☑ ");
+const toStore = s => String(s || "").replace(/^([ \t]*)☐ /gm, "$1- [ ] ").replace(/^([ \t]*)☑ /gm, "$1- [x] ");   // a szóköz nélküli jel (törlés közben) sima karakter
 function onDocInput() {
   const d = items[S.doc], dc = $("#dc"); if (!d || !dc) return;
-  if (dc.value === d.content) return;
+  // gyorsírás: „[] ”, „- [ ] ” vagy „!! ” a sor elején → ☐ (a „!!” a MillToDo-küldést is bekapcsolja)
+  const v0 = dc.value, bang = /^[ \t]*!! /m.test(v0);
+  const v1 = toView(toStore(v0.replace(/^([ \t]*)(?:\[\]|!!) /gm, "$1☐ ")));
+  if (v1 !== v0) { const a = dc.selectionStart, k = v1.length - v0.length; dc.value = v1; const c = Math.max(0, a + k); dc.setSelectionRange(c, c); }
+  if (bang && !MT.on(d)) { d.todo = { on: true, proj: (d.todo && d.todo.proj) || (items[d.parentId] && items[d.parentId].todo && items[d.parentId].todo.proj) || null }; setTimeout(() => renderDoc(), 0); }
+  const nv = toStore(dc.value);
+  if (nv === d.content) return;
   if (d.content && Date.now() - (d.snapAt || 0) > SNAP_EVERY) { snapshot(d, d.content, "Automatikus mentés"); d.snapAt = Date.now(); }
-  d.content = dc.value; save(d.id); autosize(); footUI(); renderListSoon();
-  if (/!!/.test(d.content)) MT.scanSoon(d.id);
+  d.content = nv; save(d.id); autosize(); footUI(); renderListSoon();
+  if (MT.on(d)) MT.syncSoon(d.id);
   const meta = $("#dmeta"); if (meta && tagsOf(d).join() !== meta.dataset.tags) { meta.dataset.tags = tagsOf(d).join(); }
 }
 function replaceRange(ta, a, b, text) {
@@ -1601,11 +1621,11 @@ function onDocKey(e) {
   if ((e.ctrlKey || e.metaKey) && (e.key === "b" || e.key === "i")) { e.preventDefault(); fmtAct(e.key); return; }
   if (e.key !== "Enter" || e.shiftKey || e.isComposing || ta.selectionStart !== ta.selectionEnd) return;
   const v = ta.value, s = ta.selectionStart, ls = v.lastIndexOf("\n", s - 1) + 1, line = v.slice(ls, s);
-  const m = line.match(/^(\s*)([-*] \[[ xX]\] |[-*] |(\d+)([.)]) )/);
+  const m = line.match(/^(\s*)([☐☑] |[-*] \[[ xX]\] |[-*] |(\d+)([.)]) )/);
   if (!m) return;
   e.preventDefault();
   if (line.trim() === m[0].trim()) { replaceRange(ta, ls, s, ""); return; }   // üres listaelem: vége a listának
-  const mk = m[3] ? `${+m[3] + 1}${m[4]} ` : m[2].replace(/\[[xX]\]/, "[ ]");
+  const mk = m[3] ? `${+m[3] + 1}${m[4]} ` : m[2].replace(/\[[xX]\]/, "[ ]").replace("☑", "☐");
   replaceRange(ta, s, s, "\n" + m[1] + mk);
 }
 function fmtAct(f) {
@@ -1618,11 +1638,12 @@ function fmtAct(f) {
     return;
   }
   const ls = v.lastIndexOf("\n", a - 1) + 1, le0 = v.indexOf("\n", b), le = le0 < 0 ? v.length : le0;
-  const pre = { h: "## ", ul: "- ", task: "- [ ] ", todo: "!! " }[f];
+  const pre = { h: "## ", ul: "- ", task: "☐ " }[f];
   const lines = v.slice(ls, le).split("\n");
   const all = lines.every(l => l.startsWith(pre));
   const out = lines.map(l => {
-    const bare = l.replace(/^(#{1,3} |[-*] \[[ xX]\] |[-*] |!! )/, "");
+    const bare = l.replace(/^(#{1,3} |[☐☑] |[-*] \[[ xX]\] |[-*] |!! )/, "");
+    if (f === "task" && /^[☐☑] /.test(l)) return all ? l.slice(2) : l;
     return all ? l.slice(pre.length) : pre + (f === "h" ? l.replace(/^#{1,3} /, "") : bare);
   }).join("\n");
   replaceRange(ta, ls, le, out);
@@ -1631,13 +1652,20 @@ function toggleCheck(line) {
   const d = items[S.doc]; if (!d || d.trashedAt) return;
   const ls = d.content.split("\n");
   if (!ls[line]) return;
-  if (/^\s*!!\s/.test(ls[line])) {
-    let tid = null, nowDone = false;
-    ls[line] = ls[line].replace(/^(\s*!!\s+)(.*?)(\s*‹t:([a-z0-9]+)›)?\s*$/, (m0, a, b, c, id) => { tid = id; nowDone = !/^~~.*~~$/.test(b); return a + (nowDone ? "~~" + b + "~~" : b.slice(2, -2)) + (c || ""); });
-    if (tid) setTimeout(() => MT.toggle(d.id, tid, nowDone), 0);
-  }
-  else ls[line] = ls[line].replace(/\[( |x|X)\]/, m => (m === "[ ]" ? "[x]" : "[ ]"));
+  ls[line] = ls[line].replace(/\[( |x|X)\]/, m => (m === "[ ]" ? "[x]" : "[ ]"));
   d.content = ls.join("\n"); save(d.id); renderDoc(); renderListSoon();
+  if (MT.on(d)) MT.syncSoon(d.id, true);
+}
+/* szerkesztőben: koppintás a ☐ / ☑ jelre → pipálás */
+function onDocTap() {
+  const dc = $("#dc"); if (!dc || dc.readOnly) return;
+  const a = dc.selectionStart; if (a !== dc.selectionEnd) return;
+  const v = dc.value, ls = v.lastIndexOf("\n", a - 1) + 1, m = v.slice(ls).match(/^([ \t]*)([☐☑])/);
+  if (!m) return;
+  const p = ls + m[1].length; if (a < p || a > p + 1) return;
+  replaceRange(dc, p, p + 1, m[2] === "☐" ? "☑" : "☐");
+  dc.setSelectionRange(p + 2, p + 2);
+  const d = items[S.doc]; if (d && MT.on(d)) MT.syncSoon(d.id, true);
 }
 
 
@@ -1831,89 +1859,209 @@ function firstRec(r, from) {   // az első esedékes nap a mai nappal kezdve
 
   const fnv = str => { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36); };
   const rid = () => Math.random().toString(36).slice(2, 11);
-  const LINE = /^(\s*)!!\s+(.*?)\s*$/, MARK = /\s*‹t:([a-z0-9]+)›\s*$/;
+  /* A teendő sor a jegyzetben: „- [ ] szöveg” / „- [x] szöveg”. A feladat-azonosító nem a szövegben van,
+     hanem a jegyzet tl mezőjében: { feladatId: { x: sor szövege, i: hányadik teendő sor, d: kész?, c: létrehozva, off: leválasztva, m: hiányzik óta } } */
+  const TL = /^(\s*)[-*] \[( |x|X)\](?: (.*))?$/;
+  const OLD = /^(\s*)!!\s+(.*?)\s*$/, MARK = /\s*‹t:([a-z0-9]+)›\s*$/;
+  const GRACE = 30000;
   async function get(p) { await ensureToken(); const r = await fetch(url(p)); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }
-  async function loadProjects() { if (Date.now() - projAt < 60000) return; D.projects = (await get("todo/projects")) || {}; projAt = Date.now(); }
+  async function loadProjects(force) { if (!force && Date.now() - projAt < 60000) return D.projects; try { D.projects = (await get("todo/projects")) || {}; projAt = Date.now(); } catch (e) {} return D.projects; }
   const clean = o => { const x = {}; for (const k in o) if (o[k] !== undefined && o[k] !== null && o[k] !== "" && !(Array.isArray(o[k]) && !o[k].length)) x[k] = o[k]; return x; };
-
-  /* a dokumentum még azonosító nélküli „!!” sorai → feladat (a kurzor sorát csak szerkesztés után) */
-  let busy = false, again = false;
-  async function scan(docId, skipLine) {
-    if (busy) { again = true; return; }
-    const d = items[docId]; if (!d || d.trashedAt || !/!!/.test(d.content || "")) return;
-    const todo = [], occ = {};
-    d.content.split("\n").forEach((ln, i) => {
-      const m = ln.match(LINE); if (!m || MARK.test(m[2]) || i === skipLine) return;
-      const text = m[2].trim(); if (!text || /^~~.*~~$/.test(text)) return;
-      const seen = (occ[text] = (occ[text] || 0) + 1);
-      todo.push({ text, seen, id: "n" + fnv(docId + "|" + text + "|" + seen) });
-    });
-    if (!todo.length) return;
-    busy = true;
+  const on = d => !!(d && d.type === "doc" && !d.trashedAt && d.todo && d.todo.on);
+  function lines(content) {
+    const out = []; let k = 0;
+    String(content || "").split("\n").forEach((ln, i) => { const m = ln.match(TL); if (!m) return; const text = (m[3] || "").trim(); if (!text) return; out.push({ i, k: k++, text, done: m[2] !== " " }); });
+    return out;
+  }
+  /* sor ↔ feladat párosítás: előbb azonos szöveg, aztán ugyanazon a helyen álló (átírt) sor */
+  function plan(d) {
+    const L = lines(d.content), tl = d.tl || {};
+    const ks = Object.keys(tl).map(id => Object.assign({ id }, tl[id]));
+    const used = new Set(), pair = new Map();
+    for (const ln of L) { const k = ks.find(x => !used.has(x.id) && x.x === ln.text); if (k) { used.add(k.id); pair.set(ln.i, k); } }
+    for (const ln of L) { if (pair.has(ln.i)) continue; const k = ks.find(x => !used.has(x.id) && x.i === ln.k && !L.some(o => o.text === x.x)); if (k) { used.add(k.id); pair.set(ln.i, k); } }
+    return { L, pair, gone: ks.filter(x => !used.has(x.id)) };
+  }
+  const TC = new Map();   // feladat-gyorstár a projektcímkékhez: id → { t: feladat vagy null, at }
+  function createTask(d, id, ln) {
+    const q = parseQuick(ln.text), now = Date.now();
+    let proj = q.proj || null;
+    if (!proj && q.projNew) {
+      proj = Object.values(D.projects).find(p => fold(p.name) === fold(q.projNew) && !p.parentId)?.id;
+      if (!proj) { proj = "p" + rid(); D.projects[proj] = { id: proj, name: q.projNew, parentId: null, color: "#34d399", order: now, sections: {} }; queuePath("todo/projects/" + proj, D.projects[proj]); }
+    }
+    if (!proj) proj = (d.todo && d.todo.proj) || null;
+    const t = clean({ id, title: q.title || ln.text, projectId: proj, labels: q.labels, prio: q.prio || 4, due: q.due, time: q.time, size: q.size, dur: q.dur, rec: q.rec, rem: q.rem, sticky: q.sticky || (q.prio === 1 ? true : undefined), done: ln.done || undefined, doneAt: ln.done ? now : undefined, created: now, modified: now, order: now, postponed: 0, src: { note: d.id, text: ln.text } });
+    t.done = !!ln.done;
+    queuePath("todo/tasks/" + id, t); TC.set(id, { t, at: now });
+  }
+  /* a feladat törlődött a MillToDo-ban: a sor megmarad, de már nem kapcsolódik */
+  function detach(docId, tid) { const d = items[docId]; if (d && d.tl && d.tl[tid] && !d.tl[tid].off) { d.tl = Object.assign({}, d.tl, { [tid]: Object.assign({}, d.tl[tid], { off: 1 }) }); save(d.id); } }
+  async function patchTask(docId, tid, fn) {
     try {
-      await loadProjects();
-      for (const x of todo) {
-        if (await get("todo/tasks/" + x.id)) continue;       // egy másik eszköz már létrehozta
-        const q = parseQuick(x.text), now = Date.now();
-        let proj = q.proj || null;
-        if (!proj && q.projNew) {
-          proj = Object.values(D.projects).find(p => fold(p.name) === fold(q.projNew) && !p.parentId)?.id;
-          if (!proj) { proj = "p" + rid(); D.projects[proj] = { id: proj, name: q.projNew, parentId: null, color: "#34d399", order: now, sections: {} }; queuePath("todo/projects/" + proj, D.projects[proj]); }
-        }
-        const t = clean({ id: x.id, title: q.title || x.text, projectId: proj, labels: q.labels, prio: q.prio || 4, due: q.due, time: q.time, size: q.size, dur: q.dur, rec: q.rec, rem: q.rem, sticky: q.sticky || (q.prio === 1 ? true : undefined), done: false, created: now, modified: now, order: now, postponed: 0, src: { note: docId, text: x.text } });
-        queuePath("todo/tasks/" + x.id, t);
-      }
-      mark(docId, todo);
-      toast(todo.length === 1 ? "Feladat a MillToDo-ba" : `${todo.length} feladat a MillToDo-ba`);
-    } catch (e) { /* offline: a MillToDo később feldolgozza */ }
-    finally { busy = false; if (again) { again = false; setTimeout(() => scan(docId, curLine(docId)), 300); } }
+      const t = await get("todo/tasks/" + tid);
+      if (!t) { detach(docId, tid); TC.set(tid, { t: null, at: Date.now() }); return null; }
+      if (fn(t) === false) return t;
+      t.modified = Date.now(); queuePath("todo/tasks/" + tid, t); TC.set(tid, { t, at: Date.now() }); return t;
+    } catch (e) { return null; }   // offline: a MillToDo a jegyzet alapján később rendbe teszi
   }
-  /* az azonosító a sor végére; szerkesztés közben a kurzor a helyén marad */
-  function mark(docId, todo) {
-    const d = items[docId]; if (!d) return;
-    const ids = {}; todo.forEach(x => ids[x.text + "|" + x.seen] = x.id);
-    const ta = S.doc === docId ? $("#dc") : null;
-    const lines = (ta ? ta.value : d.content).split("\n"), occ = {};
-    const edits = [];
-    let off = 0;
-    lines.forEach((ln, i) => {
-      const m = ln.match(LINE);
-      if (m && !MARK.test(m[2])) {
-        const text = m[2].trim(), seen = (occ[text] = (occ[text] || 0) + 1), id = ids[text + "|" + seen];
-        if (id) edits.push({ s: off, e: off + ln.length, nl: ln.replace(/\s*$/, "") + " ‹t:" + id + "›" });
-      }
-      off += ln.length + 1;
-    });
-    if (!edits.length) return;
-    if (ta) { for (const x of edits.reverse()) ta.setRangeText(x.nl, x.s, x.e, "preserve"); onDocInput(); }
-    else { const ls = d.content.split("\n"); let o = 0; const out = []; let k = 0; const es = edits; for (const ln of ls) { const e = es.find(x => x.s === o); out.push(e ? e.nl : ln); o += ln.length + 1; } d.content = out.join("\n"); save(d.id); renderDoc(); }
+  function rename(docId, tid, text) {
+    const q = parseQuick(text);
+    patchTask(docId, tid, t => { if (t.done) return false; t.title = q.title || text; t.src = Object.assign({}, t.src || { note: docId }, { text }); });
   }
-  function curLine(docId) { const ta = S.doc === docId ? $("#dc") : null; if (!ta || document.activeElement !== ta) return -1; return ta.value.slice(0, ta.selectionStart).split("\n").length - 1; }
-  let st = null;
-  const scanSoon = (docId, now) => { clearTimeout(st); st = setTimeout(() => scan(docId, now ? -1 : curLine(docId)), now ? 50 : 900); };
-
-  /* pipálás a jegyzetben → a feladat kész (ismétlődőnél a következő alkalomra ugrik) */
+  /* pipálás a jegyzetben → a feladat kész (ismétlődőnél a következő alkalomra ugrik, a sor üres marad) */
   async function toggle(docId, tid, done) {
-    try {
-      const t = await get("todo/tasks/" + tid); if (!t) return;
+    const t = await patchTask(docId, tid, t => {
+      if (!!t.done === done) return false;
       const now = Date.now();
       if (done && t.rec && t.due) {
         const T = today(); let n = advRec(t.rec, t.due);
         if (t.due < T) while (n <= T) n = advRec(t.rec, n);
         queuePath("todo/log/l" + rid(), { t: t.title, p: t.projectId || null, at: now, task: tid });
-        t.due = n; t.postponed = 0; delete t.wait;
-        t.modified = now; queuePath("todo/tasks/" + tid, t);
-        // ismétlődő: a sor nyitva marad a következő alkalomra
-        const d = items[docId];
-        if (d) { d.content = d.content.split("\n").map(l => (l.includes("‹t:" + tid + "›") ? l.replace(/~~(.*?)~~/, "$1") : l)).join("\n"); save(d.id); renderDoc(); }
-        toast("Kész · következő alkalom: " + n);
+        t.due = n; t.postponed = 0; delete t.wait; t._next = n;
         return;
       }
       if (done) { t.done = true; t.doneAt = now; } else { t.done = false; delete t.doneAt; }
-      t.modified = now; queuePath("todo/tasks/" + tid, t);
-    } catch (e) { /* offline: a MillToDo később szinkronizálja a sor alapján */ }
+    });
+    if (t && t._next) {
+      delete t._next; queuePath("todo/tasks/" + tid, t);
+      const d = items[docId]; if (!d) return;
+      const p = plan(d), ls = d.content.split("\n");
+      for (const [i, k] of p.pair) if (k.id === tid) ls[i] = ls[i].replace(/\[[xX]\]/, "[ ]");
+      d.content = ls.join("\n"); if (d.tl && d.tl[tid]) d.tl = Object.assign({}, d.tl, { [tid]: Object.assign({}, d.tl[tid], { d: false }) });
+      save(d.id); renderDoc();
+      toast("Kész · következő alkalom: " + t.due);
+    }
   }
-  return { scanSoon, toggle };
+  function sync(docId, skip = -1) {
+    const d = items[docId]; if (!on(d)) return;
+    const { L, pair, gone } = plan(d), old = d.tl || {}, tl = {}, now = Date.now();
+    let made = 0, wait = false;
+    for (const ln of L) {
+      const k = pair.get(ln.i);
+      if (!k) {
+        if (ln.i === skip) continue;                        // ezt a sort most írod: majd ha továbbléptél
+        let seen = 1, id; do { id = "n" + fnv(d.id + "|" + ln.text + "|" + seen++); } while (old[id] || tl[id]);
+        createTask(d, id, ln); tl[id] = { x: ln.text, i: ln.k, d: ln.done, c: now }; made++; continue;
+      }
+      const e = { x: k.x, i: ln.k, d: !!k.d, c: k.c || now };
+      if (k.off) { e.off = 1; e.x = ln.text; e.d = ln.done; }
+      else {
+        if (ln.i !== skip && k.x !== ln.text) { rename(d.id, k.id, ln.text); e.x = ln.text; }
+        if (!!k.d !== ln.done) { e.d = ln.done; toggle(d.id, k.id, ln.done); }
+      }
+      tl[k.id] = e;
+    }
+    for (const g of gone) {
+      if (g.off) continue;                                   // leválasztott és már nincs meg a sor: elfelejtjük
+      const m = g.m || now;
+      if (now - m >= GRACE) { queuePath("todo/tasks/" + g.id, null); TC.delete(g.id); continue; }   // a sor végleg eltűnt: a feladat is
+      tl[g.id] = { x: g.x, i: g.i, d: !!g.d, c: g.c || now, m }; wait = true;   // kivágás és beillesztés közben ne vesszen el
+    }
+    if (JSON.stringify(tl) !== JSON.stringify(old)) { d.tl = tl; save(d.id); }
+    if (made) toast(made === 1 ? "Feladat a MillToDo-ba" : `${made} feladat a MillToDo-ba`);
+    if (wait) { clearTimeout(gT); gT = setTimeout(() => sync(docId, curLine(docId)), GRACE + 500); }
+  }
+  let gT = null;
+  /* régi formátum („!! szöveg ‹t:id›”) átalakítása; a „Research list” kutatási lista: sima sorok, a feladatai törlődnek */
+  function migrate(d) {
+    if (!d || d.type !== "doc" || !/^\s*!!\s/m.test(d.content || "")) return false;
+    const research = fold(d.name).trim() === "research list";
+    const skip = S.doc === d.id ? curLine(d.id) : -1, now = Date.now(), ids = {};
+    let ch = false;
+    const out = d.content.split("\n").map((ln, i) => {
+      const m = ln.match(OLD); if (!m || i === skip) return ln;
+      let body = m[2], id = null; const mk = body.match(MARK); if (mk) { id = mk[1]; body = body.replace(MARK, ""); }
+      body = body.trim(); const done = /^~~.*~~$/.test(body); if (done) body = body.slice(2, -2).trim();
+      if (!body) return ln;
+      ch = true;
+      if (research) { if (id) queuePath("todo/tasks/" + id, null); return m[1] + body; }
+      if (id) ids[i] = { id, done };
+      return m[1] + (done ? "- [x] " : "- [ ] ") + body;
+    });
+    if (!ch) return false;
+    d.content = out.join("\n");
+    if (!research) {
+      const tl = Object.assign({}, d.tl || {});
+      for (const ln of lines(d.content)) { const x = ids[ln.i]; if (x) tl[x.id] = { x: ln.text, i: ln.k, d: x.done, c: now - 36e5 }; }
+      d.tl = tl; d.todo = { on: true, proj: (d.todo && d.todo.proj) || null };
+    }
+    save(d.id); return true;
+  }
+  function migrateAll() { let n = 0; for (const it of Object.values(items)) if (migrate(it)) n++; if (n) { if (S.doc && items[S.doc]) { $("#docPane").dataset.key = ""; } render(); } }
+  function curLine(docId) { const ta = S.doc === docId ? $("#dc") : null; if (!ta || document.activeElement !== ta) return -1; return ta.value.slice(0, ta.selectionStart).split("\n").length - 1; }
+  let st = null;
+  const syncSoon = (docId, now) => { clearTimeout(st); st = setTimeout(async () => { const d = items[docId]; if (!on(d)) return; await loadProjects(); sync(docId, now ? -1 : curLine(docId)); }, now ? 50 : 900); };
+  /* megnyitáskor: a kapcsolódó feladatok állapota (projektcímke, törölt-e) */
+  async function prefetch(docId) {
+    const d = items[docId]; if (!on(d) || !d.tl) return;
+    await loadProjects(); let ch = false;
+    for (const id of Object.keys(d.tl)) {
+      if (d.tl[id].off) continue;
+      const c = TC.get(id); if (c && Date.now() - c.at < 60000) continue;
+      try { const t = await get("todo/tasks/" + id); TC.set(id, { t, at: Date.now() }); ch = true; if (!t && Date.now() - (d.tl[id].c || 0) > 120000) detach(docId, id); } catch (e) { return; }
+    }
+    if (ch && S.doc === docId) { const pv = $("#prev"); if (pv) pv.dataset.src = ""; renderDoc(); }
+  }
+  const pname = id => id ? (projPath(id) || "Projekt") : "Projekt nélkül";
+  /* olvasó nézet: sor → címke */
+  function lineMap(d) {
+    if (!on(d)) return null;
+    const out = {}, p = plan(d);
+    for (const [i, k] of p.pair) { if (k.off || k.d) continue; const c = TC.get(k.id), t = c && c.t; out[i] = t ? pname(t.projectId) : "MillToDo"; }
+    return out;
+  }
+  function headChip(d) {
+    if (!d || d.type !== "doc" || d.trashedAt) return "";
+    if (!on(d) && !lines(d.content).length) return "";
+    const lbl = on(d) ? "→ MillToDo · " + pname(d.todo.proj) : "Teendők: csak itt";
+    return `<button class="chip mtchip ${on(d) ? "on" : ""}" data-act="todoSet" title="Hová kerüljenek a jegyzet teendői">${esc(lbl)}</button>`;
+  }
+  /* választó: hová menjenek a teendők */
+  async function pick(title, cur, isFolder) {
+    await loadProjects(true);
+    const list = Object.values(D.projects).filter(p => p && p.id && !p.archived);
+    const tree = (pid, dep) => list.filter(p => (p.parentId || null) === pid).sort((a, b) => (a.order || 0) - (b.order || 0))
+      .map(p => `<button class="pick ${cur === p.id ? "on" : ""}" data-pick="${esc(p.id)}" style="padding-left:${8 + dep * 16}px"><span class="pdot" style="background:${esc(p.color || "#34d399")}"></span><span>${esc(p.name)}</span></button>` + tree(p.id, dep + 1)).join("");
+    let sel = null;
+    return modal({
+      title, ok: "Kész",
+      body: `<p class="hint" style="margin:0 0 10px">${isFolder ? "Az ebben a mappában létrehozott új jegyzetek teendői ide kerülnek." : "A jegyzet pipálós sorai feladatként megjelennek a MillToDo-ban, és a pipálás mindkét helyen látszik."}</p>
+        <div class="plist"><button class="pick ${cur === false ? "on" : ""}" data-pick="__off"><span>${isFolder ? "Ne küldje a MillToDo-ba" : "Csak ebben a jegyzetben (ne küldje)"}</span></button>
+        <button class="pick ${cur === null ? "on" : ""}" data-pick="__none"><span>MillToDo, projekt nélkül</span></button>${tree(null, 0)}</div>`,
+      read: () => sel || { v: cur },
+      onOpen: ov => { ov.querySelectorAll("[data-pick]").forEach(n => n.onclick = () => {
+        ov.querySelectorAll("[data-pick]").forEach(x => x.classList.remove("on")); n.classList.add("on");
+        const v = n.dataset.pick; sel = { v: v === "__off" ? false : v === "__none" ? null : v };
+      }); (ov.querySelector(".pick.on") || ov.querySelector("[data-pick]")).focus(); }
+    });
+  }
+  async function setDoc(d) {
+    if (!d) return;
+    const cur = on(d) ? (d.todo.proj || null) : false;
+    const r = await pick("Hová kerüljenek a teendők?", cur, false); if (!r || r.v === cur) return;
+    const live = Object.keys(d.tl || {}).filter(id => !d.tl[id].off);
+    if (r.v === false) {
+      d.todo = Object.assign({}, d.todo, { on: false }); save(d.id); renderDoc();
+      if (live.length) toast("A teendők mostantól csak itt vannak", { label: `${live.length} feladat törlése a MillToDo-ból`, fn: () => { for (const id of live) queuePath("todo/tasks/" + id, null); const x = items[d.id]; if (x) { x.tl = {}; save(x.id); } toast("Törölve a MillToDo-ból"); } });
+      else toast("A teendők mostantól csak itt vannak");
+      return;
+    }
+    const was = on(d);
+    d.todo = { on: true, proj: r.v }; save(d.id);
+    if (was) for (const id of live) patchTask(d.id, id, t => { if (t.done || (t.projectId || null) === r.v) return false; t.projectId = r.v; delete t.sectionId; });
+    $("#docPane").dataset.key = ""; renderDoc();
+    syncSoon(d.id, true);
+    toast("A teendők ide kerülnek: " + pname(r.v));
+  }
+  async function setFolder(f) {
+    if (!f) return;
+    const cur = f.todo && f.todo.on ? (f.todo.proj || null) : false;
+    const r = await pick("A mappa új jegyzeteinek teendői", cur, true); if (!r || r.v === cur) return;
+    f.todo = r.v === false ? { on: false, proj: null } : { on: true, proj: r.v }; save(f.id);
+    toast(r.v === false ? "A mappa új jegyzetei nem küldenek a MillToDo-ba" : "A mappa új jegyzeteinek teendői: " + pname(r.v));
+  }
+  return { syncSoon, toggle, migrateAll, prefetch, lineMap, headChip, setDoc, setFolder, on };
 })();
 
 /* ===== Képek a jegyzetben: users/<uid>/img/<id>, ugyanott, ahol a MillToDo is tárolja ===== */
@@ -1954,7 +2102,7 @@ window.appOpenNote = id => { if (items[id] && !items[id].trashedAt) openDoc(id);
 
 /* ===== Navigáció ===== */
 function openDoc(id) {
-  if (items[id] && /!!/.test(items[id].content || "")) setTimeout(() => MT.scanSoon(id, true), 600);
+  if (items[id] && MT.on(items[id])) setTimeout(() => { MT.syncSoon(id, true); MT.prefetch(id); }, 600);
   if (S.view === "settings") Object.assign(S, S.prevSet || { view: "folder" });
   if (S.focus && S.doc !== id) { S.focus = false; $("#app").classList.remove("focus"); }
   S.doc = id; closeNav(); renderList(); renderDoc();
@@ -1993,6 +2141,7 @@ async function doAct(a, el) {
     case "sheetMore": openSheet("more"); return;
     case "closeSheet": closeSheet(); return;
     case "newDoc": newDoc(); return;
+    case "todoSet": MT.setDoc(d); return;
     case "newTracker": TRK.create(S.view === "folder" ? S.folder : null); return;
     case "newFolder": {
       const parent = S.view === "folder" ? S.folder : null;
@@ -2032,6 +2181,7 @@ async function doAct(a, el) {
         { label: "Új jegyzet itt", icon: I.plus, act: () => newDoc() },
         { label: "Új almappa", icon: I.folder, act: () => doAct("newFolder") },
         { label: "Új követő itt", icon: TRK.icon, act: () => TRK.create(f.id) },
+        { label: "MillToDo-projekt a mappának…", icon: I.check, act: () => MT.setFolder(f) },
         "-",
         { label: "Átnevezés", icon: I.edit, act: async () => { const n = await askText("Mappa átnevezése", nameOf(f)); if (n) { f.name = uniqFolder(pid(f), n, f.id); save(f.id); render(); } } },
         { label: "Áthelyezés…", icon: I.move, act: () => moveAsk(f.id) },
