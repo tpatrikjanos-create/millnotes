@@ -4,15 +4,15 @@ plugins {
 }
 
 android {
-    namespace = "hu.millnotes"
+    namespace = "hu.milltodo"   // a natív kód (widget, értesítés) a MillToDo-ból jött; az app azonosítója hu.millnotes
     compileSdk = 34
 
     defaultConfig {
         applicationId = "hu.millnotes"
-        minSdk = 24
+        minSdk = 26
         targetSdk = 34
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "2.1"
+        versionName = "3.0"
     }
 
     // Saját aláíró kulcs csak akkor, ha a GitHub-titokból megkapta (a repóba nem kerül kulcs).
@@ -45,6 +45,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
     implementation("androidx.activity:activity-ktx:1.9.2")
     implementation("androidx.webkit:webkit:1.11.0")
 }

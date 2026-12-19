@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'index.html'
+      - 'todo.html'
       - 'android/**'
       - '.github/workflows/android.yml'
   workflow_dispatch:
@@ -18,9 +19,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # az app mindig a gyökérben lévő index.html-lel épüljön
+      # az app mindig a gyökérben lévő index.html-lel és todo.html-lel (feladatok) épüljön
       - name: Friss index.html az assets mappába
-        run: cp index.html android/app/src/main/assets/index.html
+        run: cp index.html todo.html android/app/src/main/assets/
 
       # opcionális: állandó aláíró kulcs a repó titkaiból (MILLNOTES_KEYSTORE_B64, MILLNOTES_KEY_PASS)
       - name: Aláíró kulcs

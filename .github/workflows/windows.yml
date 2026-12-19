@@ -1,0 +1,41 @@
+name: Windows app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'todo.html'
+      - 'windows/**'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Fordítás
+        shell: pwsh
+        run: |
+          Copy-Item index.html windows/JegyzetekWin/web/index.html -Force
+          Copy-Item todo.html windows/JegyzetekWin/web/todo.html -Force
+          dotnet publish windows/JegyzetekWin/JegyzetekWin.csproj -c Release -r win-x64 --self-contained false -o out
+          Copy-Item windows/install-startmenu.ps1 out/
+          Compress-Archive -Path out/* -DestinationPath MillNotes-Windows.zip
+      - name: Kiadás (win-latest)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete win-latest --cleanup-tag -y || true
+          gh release create win-latest MillNotes-Windows.zip \
+            --title "MillNotes Windows (legfrissebb)" \
+            --notes "Csomagold ki egy állandó mappába (pl. Dokumentumok\\MillNotes), majd futtasd az install-startmenu.ps1-et: utána a Start menüből indul." \
+            --target ${{ github.sha }}
