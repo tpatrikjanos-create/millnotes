@@ -559,6 +559,13 @@ textarea.field{min-height:200px;resize:vertical;font-family:ui-monospace,Consola
 .app.todoopen.todomodal #tabs{display:none}
 #main.donmode #listPane,#main.donmode #docPane,#main.donmode #setPane{display:none}
 #main.donmode #donPane{display:block}
+/* Jusec: az Adományok felületét használja */
+#jusPane{display:none;grid-column:1/-1;min-height:0;overflow:auto;position:relative}
+#main.jusmode #listPane,#main.jusmode #docPane,#main.jusmode #setPane,#main.jusmode #donPane,#main.todomode #jusPane{display:none}
+#main.jusmode #jusPane{display:block}
+.jbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.jbtns .btn{min-height:52px;font-size:15px;justify-content:center;gap:8px}
+.jbtns .btn svg.i{width:18px;height:18px}
 .don-nav{margin-top:auto}
 .don-nav+.navfoot{margin-top:8px}
 .dnhead{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:6px;padding:10px 12px;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);border-bottom:1px solid var(--line)}
@@ -648,6 +655,9 @@ html.noglass .dnhead{background:var(--solid)}
 @media (min-width:761px){.dgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.dnhead{padding:12px 18px}.dwrap{padding:20px 22px 120px}}
 @media (max-width:760px){
   #main.donmode #mtop{display:none}
+  #main.jusmode #mtop{display:none}
+  #main.jusmode #jusPane{position:absolute;inset:0}
+  .app.jusopen #tabs{display:none}
   #main.todomode #todoPane{position:absolute;inset:0;top:calc(64px + var(--safe-t))}
   #main.donmode #donPane{position:absolute;inset:0}
   .app.donopen #tabs,.app.donopen .fab{display:none}
@@ -771,6 +781,7 @@ html.noglass .dnhead{background:var(--solid)}
     <main id="docPane"></main>
     <section id="setPane" aria-label="Beállítások"></section>
     <section id="donPane" aria-label="Adományok"></section><!--DON-->
+    <section id="jusPane" aria-label="Jusec"></section>
     <section id="todoPane" aria-label="Feladatok"><iframe id="todoFrame" title="Feladatok"></iframe></section>
   </div>
   <nav id="tabs" aria-label="Fő menü"></nav>
@@ -1365,18 +1376,20 @@ function syncUI() {
 /* ===== Megjelenítés ===== */
 function render() {
   const tm = S.view === "todo"; $("#main").classList.toggle("todomode", tm); $("#app").classList.toggle("todoopen", tm);
-  if (tm) { $("#main").classList.remove("setmode", "donmode"); $("#app").classList.remove("setopen", "donopen", "docopen"); renderNav(); return; }
+  if (tm) { $("#main").classList.remove("setmode", "donmode", "jusmode"); $("#app").classList.remove("setopen", "donopen", "jusopen", "docopen"); renderNav(); return; }
   const sm = S.view === "settings";
   $("#main").classList.toggle("setmode", sm); $("#app").classList.toggle("setopen", sm);
   const dm = S.view === "don"; $("#main").classList.toggle("donmode", dm); $("#app").classList.toggle("donopen", dm); /*DON*/
+  const jm = S.view === "jus"; $("#main").classList.toggle("jusmode", jm); $("#app").classList.toggle("jusopen", jm);
   renderNav();
   if (dm) { DON.render(); return; } /*DON*/
+  if (jm) { JUS.render(); return; }
   if (sm) { renderSettings(); return; }
   $("#setPane").dataset.on = "";
   renderList(); renderDoc(); renderTop();
 }
 let listT = null;
-function renderListSoon() { if (!listT) listT = setTimeout(() => { listT = null; if (S.view === "todo") { renderNav(); return; } if (S.view === "don") { renderNav(); return; } /*DON*/ if (S.view === "settings") { renderNav(); renderSettings(); return; } renderList(); renderNav(); renderDoc(); }, 500); }
+function renderListSoon() { if (!listT) listT = setTimeout(() => { listT = null; if (S.view === "todo") { renderNav(); return; } if (S.view === "don") { renderNav(); return; } /*DON*/ if (S.view === "jus") { renderNav(); return; } if (S.view === "settings") { renderNav(); renderSettings(); return; } renderList(); renderNav(); renderDoc(); }, 500); }
 
 function treeHtml(p, d) {
   return folders(p).map(f => {
@@ -1407,7 +1420,7 @@ function renderTop() {
     parts = [S.folder || S.doc ? `<button data-go="root">Mappák</button>` : `<b>Mappák</b>`];
     crumbs(S.folder).forEach((c, i, a) => parts.push(i === a.length - 1 && !S.doc ? `<b>${esc(nameOf(c))}</b>` : `<button data-go="${c.id}">${esc(nameOf(c))}</button>`));
   } else {
-    const t = { pinned: "Kitűzött", recent: "Legutóbbiak", trash: "Lomtár", tag: "#" + (S.tag || ""), search: "Keresés", don: "Adományok" /*DON*/ }[S.view] || "Jegyzetek";
+    const t = { pinned: "Kitűzött", recent: "Legutóbbiak", trash: "Lomtár", tag: "#" + (S.tag || ""), search: "Keresés", don: "Adományok" /*DON*/, jus: "Jusec" }[S.view] || "Jegyzetek";
     parts = [S.doc ? `<button data-view="${S.view}" ${S.view === "tag" ? `data-tag="${esc(S.tag)}"` : ""}>${esc(t)}</button>` : `<b>${esc(t)}</b>`];
   }
   if (S.doc && items[S.doc] && S.view !== "settings" && S.view !== "todo") parts.push(`<b>${esc(nameOf(items[S.doc]))}</b>`);
@@ -1435,7 +1448,7 @@ function renderNav() {
     <div id="tree">${treeHtml(null, 0) || '<div class="nitem" style="color:var(--subtle);font-size:13px">Még nincs mappa</div>'}</div>
     ${tags.length ? `<details class="tagd" ${tagsOpen ? "open" : ""}><summary>${I.tag}<span>Címkék</span><span class="c">${tags.length}</span><span class="chev">${I.chev}</span></summary>
       <div class="tags">${tags.slice(0, 40).map(([t, n]) => `<button class="tagbtn ${S.view === "tag" && S.tag === t ? "on" : ""}" data-tag="${esc(t)}">#${esc(t)} <span>${n}</span></button>`).join("")}</div></details>` : ""}</div>
-    ${DON.navBtn() /*DON*/}
+    ${DON.navBtn() /*DON*/}${JUS.navBtn()}
     <div class="navfoot">
       <button class="nitem ${tOn("filters")}" data-todo="filters">${TD.IC.filter}<span class="tl">Szűrők és címkék</span></button>
       <button class="nitem ${tOn("review")}" data-todo="review">${TD.IC.review}<span class="tl">Heti áttekintés</span></button>
@@ -1446,7 +1459,7 @@ function renderNav() {
   const td = N.querySelector("details.tagd"); if (td) td.ontoggle = () => { tagsOpen = td.open; lsSet("millnotes.tagsOpen", tagsOpen ? "1" : "0"); };
   if (focused) { const m = focused.match(/data-(go|view|act|tag|tog)="([^"]*)"/); if (m) N.querySelector(`[data-${m[1]}="${CSS.escape(m[2])}"]`)?.focus(); }
   // telefonos fülsor: legfeljebb öt elem, a ritkán használt helyek a „Több” panelben
-  const more = ["trash", "tag", "settings", "don" /*DON*/, "pinned", "recent"].includes(S.view) || (S.view === "todo" && !["today", "inbox", "project"].includes(S.tv));
+  const more = ["trash", "tag", "settings", "don" /*DON*/, "jus", "pinned", "recent"].includes(S.view) || (S.view === "todo" && !["today", "inbox", "project"].includes(S.tv));
   const cn = TD.capN();
   $("#tabs").innerHTML = `
     <button class="tab ${tOn("today")}" data-todo="today">${TD.IC.today}Ma</button>
@@ -2192,7 +2205,7 @@ const TD = (() => {
     if (S.view !== "todo") { S.prevNotes = { view: S.view, folder: S.folder, doc: S.doc, tag: S.tag }; S.view = "todo"; render(); } else { renderNav(); renderTop(); }
   };
   let chT = null;
-  function changed() { clearTimeout(chT); chT = setTimeout(() => { MIR.run(); if (S.view !== "todo" && S.view !== "settings" && S.view !== "don") { renderList(); renderDoc(); } renderNav(); }, 300); }
+  function changed() { clearTimeout(chT); chT = setTimeout(() => { MIR.run(); try { JUS.reconcile(); } catch (e) {} if (!["todo", "settings", "don", "jus"].includes(S.view)) { renderList(); renderDoc(); } renderNav(); }, 300); }
   window.mnTodoChanged = changed;
   window.mnTodoModal = on => document.getElementById("app").classList.toggle("todomodal", !!on);
   const fmtDay = ds => {
@@ -2527,6 +2540,7 @@ async function doAct(a, el) {
       return;
     case "settings": closeNav(); openSettings(); return;
     case "don": closeNav(); closeSheet(); DON.open(); return; /*DON*/
+    case "jus": closeNav(); closeSheet(); JUS.open(); return;
     case "closeSettings": leaveSettings(); return;
     case "openTrash": setView("trash"); return;
     case "logout": {
@@ -2684,7 +2698,7 @@ function sheetHtml(kind) {
     <button class="nitem ${S.view === "pinned" ? "on" : ""}" data-view="pinned">${I.pin}<span class="tl">Kitűzött jegyzetek</span></button>
     <button class="nitem ${S.view === "recent" ? "on" : ""}" data-view="recent">${I.clock}<span class="tl">Legutóbbi jegyzetek</span></button>
     <div style="height:8px"></div>${tags.length ? `<div class="tags" style="padding:2px 6px 8px">${tags.slice(0, 30).map(([t, n]) => `<button class="tagbtn ${S.view === "tag" && S.tag === t ? "on" : ""}" data-tag="${esc(t)}">#${esc(t)} <span>${n}</span></button>`).join("")}</div>` : ""}
-    ${DON.navBtn(true) /*DON*/}
+    ${DON.navBtn(true) /*DON*/}${JUS.navBtn(true)}
     <button class="nitem ${S.view === "trash" ? "on" : ""}" data-view="trash">${I.trash}<span class="tl">Lomtár</span><span class="c">${topTrashed().length || ""}</span></button>
     <button class="nitem" data-act="settings">${I.gear}<span class="tl">Beállítások</span></button>
     <div class="stat"><span class="sdot live ${s.dot || ""}"></span><span class="synctxt" data-long="1">${esc(s.t)}</span> · ${esc(userOf(session))}</div>`;
@@ -2726,6 +2740,7 @@ function palRender() {
     { l: "Új feladat", i: TD.IC.task, f: () => TD.quick({ mode: "task" }) },
     { l: "Új jegyzet", i: I.plus, f: () => newDoc() },
     { l: "Ma", i: TD.IC.today, f: () => TD.open("today") },
+    ...(JUS.allowed() ? [{ l: "Jusec: utaltam neki / visszakaptam", i: I.plus, f: () => JUS.open() }] : []),
     { l: "Gyűjtő", i: TD.IC.inbox, f: () => TD.open("inbox") },
     { l: "Következő napok", i: TD.IC.next, f: () => TD.open("next") },
     { l: "Feladatok beállításai (értesítés, naptár, Todoist)", i: I.gear, f: () => TD.open("settings") },
@@ -2872,6 +2887,7 @@ window.appBack = () => {
   if (TD.back()) return true;
   if (S.view === "todo") return false;
   if (DON.back()) return true; /*DON*/
+  if (JUS.back()) return true;
   if (S.doc && narrow()) { S.doc = null; render(); return true; }
   if (S.view === "search") { doAct("clearSearch"); return true; }
   if (S.view !== "folder") { setView("folder"); return true; }
@@ -3634,6 +3650,243 @@ const DON = (() => {
   return { allowed, navBtn, open, render, back };
 })();
 /* === ADOMÁNYOK MODUL VÉGE === */
+/* === JUSEC MODUL ===
+   Pénz, amit Jusecnek utalok, és amit visszakapok. Csak a JUS_USERS-ben felsorolt felhasználóknak jelenik meg.
+   Adatok: users/<uid>/jus/e/<id> = { k: "out" (utaltam) | "in" (visszakaptam), d, a, ch, note, due, da, task, m }.
+   A visszakapott összegek időrendben a legrégebbi nyitott utalást törlesztik. */
+const JUS_USERS = ["tpj"];
+const JUS = (() => {
+  const CH = [["otp", "OTP"], ["rev", "Revolut"], ["cash", "Készpénz"], ["other", "Egyéb"]];
+  const MON = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember", "október", "november", "december"];
+  const chName = id => (CH.find(x => x[0] === id) || [0, "–"])[1];
+  const ft = n => (Math.round(+n || 0)).toLocaleString("hu-HU") + " Ft";
+  const ymd = (t = new Date()) => `${t.getFullYear()}-${p2(t.getMonth() + 1)}-${p2(t.getDate())}`;
+  const addDays = (d, n) => { const t = new Date(d + "T12:00"); t.setDate(t.getDate() + n); return ymd(t); };
+  const addMonth = d => { const t = new Date(d + "T12:00"); t.setMonth(t.getMonth() + 1); return ymd(t); };
+  const dstr = d => { const [y, m, dd] = (d || "").split("-"); if (!y) return "–"; const T = ymd(); if (d === T) return "ma"; if (d === addDays(T, 1)) return "holnap"; if (d === addDays(T, -1)) return "tegnap"; return `${+y !== new Date().getFullYear() ? y + ". " : ""}${HU_M[+m - 1]} ${+dd}.`; };
+  const icOut = ic('<path d="M12 20V7M6 13l6-6 6 6"/><path d="M5 4h14"/>'), icIn = ic('<path d="M12 4v13M6 11l6 6 6-6"/><path d="M5 20h14"/>');
+  const icJ = ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M17 3l2 2-2 2"/>');
+  const icWarn = ic('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>');
+  let E = {}, loaded = false, fetching = false, bound = false;
+  const st = { tab: "home", filter: "all" };
+
+  /* tárolás: helyben azonnal, a felhőbe a MillNotes saját sorával (offline is megmarad) */
+  const key = () => "millnotes.jus." + hash;
+  function load() { try { const j = JSON.parse(lsGet(key()) || "null"); if (j) E = j.e || {}; } catch (e) {} loaded = true; }
+  function store() { lsSet(key(), JSON.stringify({ e: E })); }
+  async function pull() {
+    if (fetching || !CFG.databaseURL) return;
+    fetching = true;
+    try {
+      await ensureToken();
+      const r = await fetch(url("jus/e")); if (!r.ok) throw 0;
+      const j = (await r.json()) || {}, o = {};
+      for (const [id, v] of Object.entries(j)) if (v && hq["jus/e/" + id] === undefined) o[id] = v;
+      for (const id in E) if (hq["jus/e/" + id] !== undefined && hq["jus/e/" + id] !== null) o[id] = E[id];
+      E = o; store(); reconcile(); if (S.view === "jus") draw();
+    } catch (e) {} finally { fetching = false; }
+  }
+  function put(o) { o.m = Date.now(); E[o.id] = o; queuePath("jus/e/" + o.id, o); store(); }
+  function del(id) { delete E[id]; queuePath("jus/e/" + id, null); store(); }
+
+  /* számolás: a visszakapott pénz a legrégebbi utalásokat törleszti */
+  const byOld = (a, b) => (a.d || "").localeCompare(b.d || "") || (a.m || 0) - (b.m || 0);
+  const byNew = (a, b) => -byOld(a, b);
+  function calc() {
+    const all = Object.values(E), outs = all.filter(e => e.k === "out").sort(byOld), ins = all.filter(e => e.k === "in");
+    const given = outs.reduce((s, e) => s + e.a, 0), back = ins.reduce((s, e) => s + e.a, 0);
+    let pool = back;
+    const loans = outs.map(e => { const paid = Math.min(e.a, pool); pool -= paid; return { e, paid, left: e.a - paid }; });
+    return { given, back, bal: given - back, extra: pool, loans, open: loans.filter(l => l.left > 0) };
+  }
+  /* emlékeztető feladat a Ma nézetbe; ha a tartozás visszajött, a feladat kész */
+  function reconcile() {
+    if (typeof TD === "undefined") return;
+    const T = TD.tasks(); if (!T.length && !TD.ok()) return;
+    for (const l of calc().loans) {
+      const tid = l.e.task; if (!tid) continue;
+      const t = T.find(x => x.id === tid); if (!t) continue;
+      if (l.left <= 0 && !t.done) TD.call(w => w.mtDone(tid, true));
+      else if (l.left > 0 && t.done) TD.call(w => w.mtDone(tid, false));
+    }
+  }
+  function remind(e) {
+    if (typeof TD === "undefined") return null;
+    const id = e.task || "t" + Math.random().toString(36).slice(2, 11), now = Date.now();
+    const t = { id, title: `Jusec visszaad: ${ft(e.da || e.a)}`, note: `${dstr(e.d)} utaltam ${ft(e.a)}${e.note ? " · " + e.note : ""}`, projectId: null, prio: 2, due: e.due, done: false, created: now, modified: now, order: now, postponed: 0, labels: ["jusec"] };
+    TD.call(w => w.mtPut("tasks/" + id, t));
+    return id;
+  }
+  const dropTask = e => { if (e && e.task && typeof TD !== "undefined") TD.call(w => w.mtPut("tasks/" + e.task, null)); };
+
+  /* megjelenítés */
+  const allowed = () => !!session && JUS_USERS.includes(userOf(session));
+  function navBtn(phone) {
+    if (!allowed()) return "";
+    const on = S.view === "jus" ? "on" : "";
+    return phone ? `<button class="nitem ${on}" data-act="jus">${icJ}<span class="tl">Jusec</span></button><div style="height:10px"></div>`
+      : `<button class="nitem don-nav ${on}" data-act="jus">${icJ}<span class="tl">Jusec</span></button>`;
+  }
+  function open() {
+    if (!allowed()) return;
+    if (!loaded) load();
+    if (S.view !== "jus") S.prevJus = { view: ["search", "settings", "don"].includes(S.view) ? "folder" : S.view, folder: S.folder, tag: S.tag, tv: S.tv };
+    S.doc = null; setFocus(false); setView("jus"); pull();
+  }
+  function leave() { Object.assign(S, S.prevJus || { view: "folder" }); render(); }
+  function renderV() { if (!allowed()) { S.view = "folder"; render(); return; } if (!loaded) load(); draw(); }
+  function draw() {
+    const P = $("#jusPane");
+    if (!bound) { bound = true; bind(P); }
+    const keep = P.scrollTop;
+    P.innerHTML = `<div class="dnhead"><button class="ib" data-jn="back" aria-label="Vissza">${I.back}</button><h1>Jusec</h1><span style="flex:1"></span>
+      <button class="ib" data-jn="more" aria-label="További műveletek">${I.more}</button></div>
+      <div class="dwrap"><div class="dtabs"><div class="dseg" role="tablist">${[["home", "Áttekintés"], ["moves", "Mozgások"]].map(([k, l]) => `<button role="tab" data-jtab="${k}" class="${st.tab === k ? "on" : ""}" aria-selected="${st.tab === k}">${l}</button>`).join("")}</div></div>
+      <div>${st.tab === "home" ? home() : moves()}</div></div>`;
+    P.scrollTop = keep;
+  }
+  const btns = () => `<div class="jbtns"><button class="btn pri" data-jn="out">${icOut}Utaltam neki</button><button class="btn" data-jn="in">${icIn}Visszakaptam</button></div>`;
+  function home() {
+    const c = calc(), T = ymd();
+    if (!Object.keys(E).length) return `<div class="dcard" style="text-align:center;padding:28px 20px"><h3 style="justify-content:center">Még nincs tétel</h3>
+      <p style="color:var(--muted);margin:0 0 16px">Ha Jusec kér pénzt, vedd fel itt, és add meg, mikor kapod vissza. A Ma nézetben emlékeztető is lesz róla.</p>${btns()}</div>`;
+    const next = c.open.filter(l => l.e.due).sort((a, b) => a.e.due.localeCompare(b.e.due))[0];
+    const late = c.open.filter(l => l.e.due && l.e.due < T);
+    const sub = next ? `<span>${next.e.due < T ? "Lejárt" : "Visszajár"}: <b>${dstr(next.e.due)} · ${ft(Math.min(next.left, next.e.da || next.left))}</b></span>` : c.bal > 0 ? `<span>Visszafizetési nap nincs megadva</span>` : "";
+    const hero = `<div class="dhero"><small>${c.bal >= 0 ? "Jusecnél van tőled" : "Többet kaptál vissza, mint amennyit adtál"}</small>
+      <div class="dbig">${ft(Math.abs(c.bal))}</div><div class="dsub">${sub}</div></div>`;
+    const warn = late.length ? `<div class="dwarn" role="status">${icWarn}<span><b>${late.length} visszafizetés lejárt</b> · összesen ${ft(late.reduce((s, l) => s + l.left, 0))}</span></div>` : "";
+    const open = c.open.length ? `<div class="dcard"><h3>Visszajár</h3><div class="dlist" style="border:0;background:none;padding:0">${c.open.slice().sort((a, b) => (a.e.due || "9").localeCompare(b.e.due || "9")).map(loanRow).join("")}</div></div>` : "";
+    const grid = `<div class="dgrid"><div class="dstat"><small>Összesen utaltam</small><b>${ft(c.given)}</b><span>${c.loans.length} alkalom</span></div>
+      <div class="dstat"><small>Visszakaptam</small><b>${ft(c.back)}</b><span>${Object.values(E).filter(e => e.k === "in").length} alkalom</span></div></div>`;
+    const recent = Object.values(E).sort(byNew).slice(0, 5);
+    return hero + btns() + warn + open + grid + `<div class="dcard"><h3>Legutóbbi mozgások<button class="mini" data-jtab="moves">Összes</button></h3><div class="dlist" style="border:0;background:none;padding:0">${recent.map(row).join("")}</div></div>`;
+  }
+  function loanRow(l) {
+    const T = ymd(), e = l.e, late = e.due && e.due < T;
+    const due = e.due ? `${late ? "lejárt: " : "vissza: "}${dstr(e.due)}` : "nincs megadva, mikor";
+    return `<button class="drow" data-jedit="${esc(e.id)}"><span class="dic out">${icOut}</span>
+      <span class="dtx"><b>${dstr(e.d)} · ${ft(e.a)}</b><small style="${late ? "color:#fb7185" : ""}">${esc(due)}${l.paid ? ` · ${ft(l.paid)} már visszajött` : ""}${e.note ? " · " + esc(e.note) : ""}</small></span>
+      <span class="damt out">${ft(l.left)}</span></button>`;
+  }
+  function row(e) {
+    const sub = [dstr(e.d), chName(e.ch), e.k === "out" && e.due ? "vissza: " + dstr(e.due) : "", e.note].filter(Boolean).join(" · ");
+    return `<button class="drow" data-jedit="${esc(e.id)}"><span class="dic ${e.k === "out" ? "out" : "in"}">${e.k === "out" ? icOut : icIn}</span>
+      <span class="dtx"><b>${e.k === "out" ? "Utaltam neki" : "Visszakaptam"}</b><small>${esc(sub)}</small></span>
+      <span class="damt ${e.k === "out" ? "out" : "in"}">${e.k === "out" ? "−" : "+"}${ft(e.a)}</span></button>`;
+  }
+  function moves() {
+    const es = Object.values(E).filter(e => st.filter === "all" || e.k === st.filter).sort(byNew);
+    const seg = `<div class="dtools"><div class="dseg">${[["all", "Mind"], ["out", "Utaltam"], ["in", "Visszakaptam"]].map(([k, l]) => `<button data-jfil="${k}" class="${st.filter === k ? "on" : ""}">${l}</button>`).join("")}</div></div>`;
+    if (!es.length) return seg + `<div class="empty">Még nincs tétel.</div>` + btns();
+    const g = new Map();
+    for (const e of es) { const k = (e.d || "").slice(0, 7); if (!g.has(k)) g.set(k, []); g.get(k).push(e); }
+    return seg + [...g].map(([k, arr]) => {
+      const o = arr.filter(e => e.k === "out").reduce((s, e) => s + e.a, 0), i = arr.filter(e => e.k === "in").reduce((s, e) => s + e.a, 0);
+      return `<div class="dmhead"><span>${k ? `${k.slice(0, 4)}. ${MON[+k.slice(5) - 1]}` : "Dátum nélkül"}</span><span>${o ? "−" + ft(o) : ""}${o && i ? " · " : ""}${i ? "+" + ft(i) : ""}</span></div><div class="dlist">${arr.map(row).join("")}</div>`;
+    }).join("");
+  }
+
+  /* felvitel és szerkesztés */
+  const segH = (attr, cur, opts) => `<div class="dseg">${opts.map(([v, l]) => `<button type="button" data-${attr}="${v}" class="${cur === v ? "on" : ""}" aria-pressed="${cur === v}">${l}</button>`).join("")}</div>`;
+  const num = v => +(String(v || "").replace(/\D/g, "")) || 0;
+  async function edit(id, k) {
+    const old = id ? E[id] : null, c = calc();
+    const nextOpen = c.open[0];
+    const f = old ? { ...old } : { id: uid(), k, d: ymd(), a: k === "in" && nextOpen ? nextOpen.left : 0, ch: lsGet("millnotes.jus.ch") || "otp", note: "", due: k === "out" ? addDays(ymd(), 7) : "", da: 0, rem: true };
+    if (old) f.rem = !!old.task;
+    let when = f.due ? (f.due === addDays(f.d, 7) ? "w1" : f.due === addDays(f.d, 14) ? "w2" : f.due === addMonth(f.d) ? "m1" : "date") : "none";
+    const body = () => `<div class="dform">
+      <label class="dl" for="ja">${f.k === "out" ? "Mennyit utaltál?" : "Mennyit kaptál vissza?"}</label>
+      <div class="damtin"><input class="field" id="ja" inputmode="numeric" autocomplete="off" value="${f.a ? f.a.toLocaleString("hu-HU") : ""}" placeholder="pl. 40 000"><span>Ft</span></div>
+      <div id="jk" style="margin-top:6px"></div>
+      <div class="d2"><div><label class="dl" for="jd">Mikor?</label><input class="field" id="jd" type="date" value="${esc(f.d)}"></div><div></div></div>
+      <label class="dl">${f.k === "out" ? "Honnan utaltad?" : "Hová jött?"}</label>${segH("jch", f.ch, CH)}
+      ${f.k === "out" ? `<label class="dl">Mikor adja vissza?</label>${segH("jw", when, [["w1", "1 hét"], ["w2", "2 hét"], ["m1", "1 hónap"], ["date", "Dátum"], ["none", "Nem tudni"]])}
+        <div id="jdueb" style="${when === "none" ? "display:none" : ""}"><div class="d2"><div><label class="dl" for="jdue">Visszafizetés napja</label><input class="field" id="jdue" type="date" value="${esc(f.due || addDays(f.d, 7))}"></div>
+        <div><label class="dl" for="jda">Mennyit ad vissza?</label><input class="field" id="jda" inputmode="numeric" value="${(f.da || f.a) ? (f.da || f.a).toLocaleString("hu-HU") : ""}" placeholder="ugyanannyit"></div></div>
+        <div class="dagain"><span>Emlékeztető a Ma nézetben</span>${switchHtml("jrem", f.rem, "Emlékeztető a Ma nézetben").replace('data-switch="jrem"', "data-jrem")}</div></div>` : ""}
+      <label class="dl" for="jno">Megjegyzés</label><input class="field" id="jno" value="${esc(f.note || "")}" placeholder="nem kötelező, pl. albérletre">
+      ${old ? `<div class="row2" style="justify-content:flex-start;margin-top:14px"><button type="button" class="mini bad" data-jdel>${I.trash}Törlés</button></div>` : ""}
+    </div>`;
+    const readForm = ov => {
+      const g = s => ov.querySelector(s);
+      f.a = num(g("#ja").value); f.d = g("#jd").value || ymd(); f.note = g("#jno").value.trim();
+      if (f.k === "out") {
+        if (when === "none") { f.due = ""; f.da = 0; }
+        else { f.due = g("#jdue").value || addDays(f.d, 7); const da = num(g("#jda").value); f.da = da && da !== f.a ? da : 0; }
+      }
+    };
+    let deleted = false;
+    const r = await modal({
+      title: old ? "Tétel szerkesztése" : f.k === "out" ? "Utaltam Jusecnek" : "Visszakaptam Jusectől", ok: "Mentés", body: body(),
+      onOpen: (ov, close) => {
+        const a = ov.querySelector("#ja"), hint = ov.querySelector("#jk");
+        const setDue = () => { const i = ov.querySelector("#jdue"); if (!i) return; const d = ov.querySelector("#jd").value || ymd(); if (when === "w1") i.value = addDays(d, 7); if (when === "w2") i.value = addDays(d, 14); if (when === "m1") i.value = addMonth(d); };
+        const showHint = () => { const v = num(a.value); hint.innerHTML = v > 0 && v < 1000 ? `<button type="button" class="mini" data-jk="${v * 1000}">Ezret gondoltál? ${ft(v * 1000)}</button>` : ""; };
+        a.oninput = () => { const v = a.value.replace(/\D/g, ""); a.value = v ? (+v).toLocaleString("hu-HU") : ""; showHint(); const da = ov.querySelector("#jda"); if (da && !da.dataset.touched) da.value = a.value; };
+        const da = ov.querySelector("#jda"); if (da) da.oninput = () => { da.dataset.touched = "1"; const v = da.value.replace(/\D/g, ""); da.value = v ? (+v).toLocaleString("hu-HU") : ""; };
+        ov.querySelector("#jd").onchange = setDue;
+        ov.querySelector(".dform").onclick = ev => {
+          const b = ev.target.closest("button"); if (!b) return;
+          if (b.dataset.jk) { a.value = (+b.dataset.jk).toLocaleString("hu-HU"); showHint(); const d2 = ov.querySelector("#jda"); if (d2 && !d2.dataset.touched) d2.value = a.value; a.focus(); }
+          else if (b.dataset.jch) { f.ch = b.dataset.jch; ov.querySelectorAll("[data-jch]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); }
+          else if (b.dataset.jw) { when = b.dataset.jw; ov.querySelectorAll("[data-jw]").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); }); ov.querySelector("#jdueb").style.display = when === "none" ? "none" : ""; setDue(); if (when === "date") ov.querySelector("#jdue").focus(); }
+          else if (b.hasAttribute("data-jrem")) { f.rem = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", f.rem); }
+          else if (b.hasAttribute("data-jdel")) { deleted = true; close(null); }
+        };
+        ov.querySelectorAll(".dform input").forEach(i => i.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); ov.querySelector("[data-ok]").click(); } });
+        if (!old) { a.focus(); a.select(); }
+        showHint();
+      },
+      read: ov => { readForm(ov); if (!f.a) { toast("Add meg az összeget"); ov.querySelector("#ja").focus(); return null; } return { v: true }; }
+    });
+    if (deleted && old) {
+      del(old.id); dropTask(old); draw();
+      toast("Tétel törölve", { label: "Visszavonás", undo: true, fn: () => { put(old); if (old.task) remind(old); draw(); } });
+      return;
+    }
+    if (!r) return;
+    lsSet("millnotes.jus.ch", f.ch);
+    const rem = f.rem; delete f.rem;
+    if (f.k === "out") {
+      if (f.due && rem) f.task = remind(f) || f.task;
+      else if (f.task) { dropTask(f); delete f.task; }
+    }
+    put(f); reconcile(); draw();
+    const b = calc().bal;
+    toast((old ? "Módosítás mentve" : "Mentve") + ` · Jusecnél: ${ft(Math.max(0, b))}`);
+  }
+
+  /* export */
+  function exportCsv() {
+    const cell = v => { const s = String(v ?? ""); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const rows = [["Dátum", "Típus", "Összeg (Ft)", "Csatorna", "Visszafizetés napja", "Visszajáró összeg (Ft)", "Megjegyzés"]];
+    for (const e of Object.values(E).sort(byOld)) rows.push([e.d, e.k === "out" ? "Utaltam" : "Visszakaptam", e.a, chName(e.ch), e.due || "", e.k === "out" && e.due ? e.da || e.a : "", e.note || ""]);
+    const data = "﻿" + rows.map(r => r.map(cell).join(";")).join("\r\n"), name = `jusec-${ymd()}.csv`;
+    if (window.AndroidBridge && AndroidBridge.saveText) AndroidBridge.saveText(name, data); else { download(name, data, "text/csv"); toast("Fájl elkészült"); }
+  }
+
+  function bind(P) {
+    P.addEventListener("click", ev => {
+      const b = ev.target.closest("button"); if (!b || !P.contains(b)) return;
+      const d = b.dataset;
+      if (d.jtab) { st.tab = d.jtab; draw(); P.scrollTop = 0; return; }
+      if (d.jfil) { st.filter = d.jfil; draw(); return; }
+      if (d.jedit) { edit(d.jedit); return; }
+      switch (d.jn) {
+        case "back": leave(); return;
+        case "out": edit(null, "out"); return;
+        case "in": edit(null, "in"); return;
+        case "more": menu(b, [{ label: "Export Excelbe (CSV)", icon: I.down, act: exportCsv }]); return;
+      }
+    });
+  }
+  function back() { if (S.view !== "jus") return false; leave(); return true; }
+  return { allowed, navBtn, open, render: renderV, back, pull, reconcile };
+})();
+/* === JUSEC MODUL VÉGE === */
+
 
 /* ===== Belépés ===== */
 /* ===== Fiók: e-mail és jelszó (Firebase Authentication REST) ===== */
